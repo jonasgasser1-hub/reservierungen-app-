@@ -11,6 +11,7 @@
  *   PUBLIC_URL       z. B. https://langwies-reservierungen.onrender.com (für Links in Mails)
  *   RESEND_API_KEY   optional: API-Schlüssel von resend.com für E-Mails
  *   MAIL_FROM        optional: Absender, z. B. "Langwies <reservierung@deine-domain.at>"
+ *   DB_SCHEMA        optional: eigener Bereich in einer geteilten Datenbank, z. B. reservierungen
  *   TZ               Europe/Vienna
  */
 const http = require('http');
@@ -83,12 +84,14 @@ function fileStore() {
 }
 function pgStore(url) {
   const { Pool } = require('pg');
-  const pool = new Pool({ connectionString: url, ssl: /sslmode=require|\.render\.com/.test(url) ? { rejectUnauthorized: false } : false, max: 4 });
+  const schema = /^[a-z_][a-z0-9_]{0,40}$/.test(process.env.DB_SCHEMA || '') ? process.env.DB_SCHEMA : '';
+  const pool = new Pool({ connectionString: url, ssl: /sslmode=require|\.render\.com/.test(url) ? { rejectUnauthorized: false } : false, max: 4, ...(schema ? { options: `-c search_path=${schema}` } : {}) });
   let chain = Promise.resolve();
   const q = (sql, args) => { chain = chain.then(() => pool.query(sql, args)).catch(e => log('DB-Fehler', e.message)); return chain; };
   return {
-    kind: 'Postgres',
+    kind: schema ? 'Postgres (' + schema + ')' : 'Postgres',
     async load() {
+      if (schema) await pool.query(`create schema if not exists ${schema}`);
       await pool.query(`create table if not exists docs(key text primary key, value jsonb not null);
         create table if not exists reservations(id text primary key, value jsonb not null, updated_at timestamptz default now());
         create table if not exists feedback(id text primary key, value jsonb not null);`);
@@ -308,7 +311,7 @@ function serveStatic(res, rel) {
 const inject = (file, obj) => fs.readFileSync(path.join(WEB, file), 'utf8').replace('/*__DATA__*/null', JSON.stringify(obj).replace(/</g, '\\u003c'));
 
 function fullState() {
-  return { boot: BOOT, ver: DB.ver, rooms: DB.rooms, settings: DB.settings, res: [...DB.res.values()].map(publicRes), fb: [...DB.fb.values()], mail: mailReady(), store: store.kind, publicUrl: PUBLIC_URL };
+  return { persistent: store.kind !== 'Datei' || !process.env.RENDER, boot: BOOT, ver: DB.ver, rooms: DB.rooms, settings: DB.settings, res: [...DB.res.values()].map(publicRes), fb: [...DB.fb.values()], mail: mailReady(), store: store.kind, publicUrl: PUBLIC_URL };
 }
 function changesSince(since, boot) {
   if (boot !== BOOT || !(since > 0)) return { full: true, ...fullState() };

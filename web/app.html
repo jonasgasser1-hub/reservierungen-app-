@@ -728,6 +728,7 @@ renderAll();setView(location.hash.slice(1)||U.view);setSync('wait');
 (async()=>{try{DICT=window.claude&&window.claude.use?await window.claude.use('dictation'):null}catch(e){DICT=null}
   if(DICT){try{DICT.onPartial(({text})=>{if(VO){VO.partial=text||'';showVT()}});DICT.onFinal(({text})=>{if(VO){VO.text=(VO.text+' '+(text||'')).trim();VO.partial='';showVT()}});DICT.onState(({state,reason})=>{micState(state==='listening')})}catch(e){DICT=null}}})();
 snapAll();setSync('ok');
+if(SV&&SV.persistent===false){const w=document.createElement('p');w.className='warn';w.style.cssText='margin:10px max(16px,4vw) 0;font-weight:600';w.textContent='Achtung: Die Datenbank ist noch nicht verbunden. Reservierungen gehen beim nächsten Neustart des Servers verloren. Bitte auf Render DATABASE_URL eintragen.';document.querySelector('header.top').after(w)}
 }
 </script>
 </body>
