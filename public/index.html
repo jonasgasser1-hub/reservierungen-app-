@@ -41,6 +41,14 @@ header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bott
 .clock{font-variant-numeric:tabular-nums;font-weight:600;font-size:22px;letter-spacing:.02em;min-width:5.2em;text-align:right}
 @media(max-width:600px){.clock{font-size:18px}}
 .chip{white-space:nowrap}
+.btn svg{vertical-align:-4px;margin-right:6px}
+.mic{display:flex;align-items:center;justify-content:center;gap:12px;min-height:68px;border-radius:999px;border:1px solid var(--line);background:var(--sunk);color:var(--fg);font-weight:600;font-size:16px;cursor:pointer;width:100%}
+.mic svg{width:28px;height:28px}
+.mic[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){.mic[aria-pressed="true"] svg{animation:pulse 1.2s ease-in-out infinite}}
+@keyframes pulse{50%{transform:scale(1.2)}}
+.vex{margin:0;font-size:13px;color:var(--muted)}.vex b{color:var(--fg);font-weight:500}
+.vok{margin:0;padding:10px 12px;border-radius:var(--r);background:var(--ok-soft);color:var(--ok);font-weight:600}
 .views{display:flex;gap:4px;background:var(--sunk);padding:3px;border-radius:999px}
 .views a{padding:7px 14px;border-radius:999px;color:var(--muted);text-decoration:none;font-weight:500;white-space:nowrap}
 .views a[aria-current="page"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 2px rgb(0 0 0/.12)}
@@ -205,7 +213,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 10
     </section>
     <aside>
       <div class="dayhead"><h2 id="dayTitle">Heute</h2><p id="daySum"></p></div>
-      <div class="acts"><button class="btn" id="newRes">+ Reservierung</button><button class="btn ghost" id="photoBtn" hidden>Per Foto eintragen</button><input type="file" id="photoIn" accept="image/*" hidden></div>
+      <div class="acts"><button class="btn" id="newRes">+ Reservierung</button><button class="btn ghost" id="voiceBtn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Per Sprache</button><button class="btn ghost" id="photoBtn" hidden>Per Foto eintragen</button><input type="file" id="photoIn" accept="image/*" hidden></div>
       <input type="search" id="q" placeholder="Suchen: Name, Telefon, Notiz" aria-label="Reservierungen suchen">
       <ol id="list" class="list"></ol>
     </aside>
@@ -363,7 +371,7 @@ function renderGuests(){const box=$('vGuests');if(!box||box.hidden)return;
   const row=(r,cls)=>{const rm=S.rooms.find(x=>x.id===r.room),tabs=r.tables.length?'Tisch '+r.tables.map(tName).join(', '):'ohne Tisch',lt=isToday&&r.status==='ok'&&toMin(r.time)<nm?' late':'';
     return`<li class="g ${cls}${lt}"><label class="gchk" title="Angekommen abhaken"><input type="checkbox" data-arr="${esc(r.id)}"${r.status==='da'?' checked':''}${r.status==='storno'?' disabled':''} aria-label="${esc(r.name)} ist angekommen"></label><button class="gbody" data-r="${esc(r.id)}"><span class="gt">${esc(r.time)}</span><span class="gi"><b>${esc(r.name)}</b><span>${esc(r.pers)} Pers. · ${esc(tabs)} · ${esc(rm?rm.name:'–')}${r.phone?' · '+esc(r.phone):''}</span>${r.note?`<i>${esc(r.note)}</i>`:''}</span><span class="gc">${cd(r)}</span></button></li>`};
   const sec=(t,a,cls)=>a.length?`<h2 class="gsec">${t}</h2><ol class="glist">${a.map(r=>row(r,cls)).join('')}</ol>`:'';
-  box.innerHTML=`<div class="ghead"><div><h1>Gästeliste</h1><p>${esc(fmtDate(U.date))}${isToday?' · heute':''}</p></div><div class="gstats"><div class="gstat"><small>Erwartet</small><b>${gs(open)}</b></div><div class="gstat"><small>Angekommen</small><b>${gs(here)}</b></div><button class="btn" id="newRes2">+ Reservierung</button></div></div>`
+  box.innerHTML=`<div class="ghead"><div><h1>Gästeliste</h1><p>${esc(fmtDate(U.date))}${isToday?' · heute':''}</p></div><div class="gstats"><div class="gstat"><small>Erwartet</small><b>${gs(open)}</b></div><div class="gstat"><small>Angekommen</small><b>${gs(here)}</b></div><button class="btn ghost" data-voice><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/></svg>Sprache</button><button class="btn" id="newRes2">+ Reservierung</button></div></div>`
     +(!day.length?'<div class="gempty">Für diesen Tag gibt es noch keine Reservierungen.</div>':(!open.length&&here.length?'<p class="gall">Alle Gäste sind da.</p>':''))
     +sec(isToday?'Als Nächstes':'Erste Reservierung',next,'next')+sec('Danach',later,'')+sec('Überfällig – noch nicht da',late,'late')+sec('Angekommen',here,'done')+sec('Storniert',off,'storno');
 }
@@ -372,7 +380,7 @@ function setView(v){U.view=v==='gaeste'?'gaeste':'plan';$('vPlan').hidden=U.view
   persistUI();if(U.view==='gaeste')renderGuests();else renderPlan()}
 window.addEventListener('hashchange',()=>setView(location.hash.slice(1)));
 $('vGuests').addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.arr;if(!id)return;const r=S.res.find(x=>x.id===id);if(!r)return;r.status=e.target.checked?'da':'ok';save();renderAll()});
-$('vGuests').addEventListener('click',e=>{if(e.target.closest('#newRes2'))return openRes({});const b=e.target.closest('[data-r]');if(!b)return;const r=S.res.find(x=>x.id===b.dataset.r);if(r)openRes(r)});
+$('vGuests').addEventListener('click',e=>{if(e.target.closest('#newRes2'))return openRes({});if(e.target.closest('[data-voice]'))return openVoice();const b=e.target.closest('[data-r]');if(!b)return;const r=S.res.find(x=>x.id===b.dataset.r);if(r)openRes(r)});
 function arm(b,txt){if(b.dataset.armed)return true;b.dataset.armed=1;const o=b.textContent;b.textContent=txt||'Sicher? Nochmal tippen';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=o}},3500);return false}
 
 /* Reservierungs-Dialog */
@@ -402,7 +410,7 @@ function warn(){const w=[];if(M.status!=='storno'){for(const id of M.tables){con
   $('warn').textContent=w.join(' ');
   const end=toMin(M.time)+ +M.dur;$('freeAt').innerHTML=M.status==='storno'?'Storniert – Tische sind frei.':`${M.tables.length?'Tisch'+(M.tables.length>1?'e':'')+' belegt':'Belegt'} <b>${esc(M.time)}–${toT(end)}</b>${end>=1440?' (nach Mitternacht)':''}, danach wieder frei und neu buchbar.`}
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
-function closeModal(){if(AB){AB.abort();AB=null}IMP=null;$('modal').hidden=true;$('modal').innerHTML='';M=null}
+function closeModal(){if(VO){stopMic();VO=null}if(AB){AB.abort();AB=null}IMP=null;$('modal').hidden=true;$('modal').innerHTML='';M=null}
 $('modal').addEventListener('input',e=>{if(!M)return;const n=e.target.name;readForm();if(['room','date','time','dur','status'].includes(n))drawTables();warn()});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-x]'))return closeModal();
   if(e.target.id==='mDel'&&arm(e.target,'Wirklich löschen?')){S.res=S.res.filter(r=>r.id!==M.id);closeModal();save();renderAll()}
@@ -470,7 +478,7 @@ $('editor').addEventListener('click',e=>{const b=e.target.closest('button');if(!
   if(b.id==='rDel'&&arm(b,'Raum samt Reservierungen löschen?')){S.rooms=S.rooms.filter(r=>r.id!==rm.id);S.res=S.res.filter(r=>r.room!==rm.id);U.room=null;U.sel=null;save();renderAll()}});
 
 /* Foto-Erfassung */
-let SM=null,IMP=null,AB=null;
+let SM=null,SMimg=true,IMP=null,AB=null;
 $('photoBtn').onclick=()=>$('photoIn').click();
 $('photoIn').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)readPhoto(f)};
 async function shrink(f){try{const bm=await createImageBitmap(f),k=Math.min(1,1600/Math.max(bm.width,bm.height)),c=document.createElement('canvas');
@@ -492,12 +500,15 @@ Regeln: Nur was auf dem Foto steht, nichts erfinden. Ohne Datum: null. Steht ein
     msg(`<h2>Foto nicht gelesen</h2><p class="hint">${c==='rate_limited'?'Gerade zu viele Anfragen – bitte in einer Minute nochmal.':c==='not_granted'?'Die Foto-Erkennung ist hier nicht freigegeben.':'Das Foto konnte nicht ausgewertet werden. Versuch ein schärferes Bild oder trag die Reservierung manuell ein.'}</p><div class="mf"><span class="sp"></span><button class="btn" data-x>OK</button></div>`);return}
   if(ab.signal.aborted)return;AB=null;
   const list=(out&&Array.isArray(out.reservations)?out.reservations:Array.isArray(out)?out:[]).filter(r=>r&&r.name);
+  showParsed(list,'auf dem Foto');
+}
+function showParsed(list,src){
   IMP=list.map(r=>{const rm=S.rooms.find(x=>r.room&&x.name.toLowerCase()===String(r.room).toLowerCase())||room()||S.rooms[0];
     const names=(Array.isArray(r.tables)?r.tables:[]).map(n=>String(n).toLowerCase().replace(/^tisch\s*/,''));
     const tabs=rm?rm.items.filter(i=>i.kind!=='fix'&&names.includes(i.name.toLowerCase())).map(i=>i.id):[];
     const time=/^\d{1,2}:\d{2}$/.test(r.time||'')?pad(r.time.split(':')[0])+':'+r.time.split(':')[1]:U.time;
     return{name:String(r.name).slice(0,80),phone:String(r.phone||'').slice(0,40),pers:clamp(parseInt(r.pers)||2,1,300),date:/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')?r.date:U.date,time,dur:clamp(parseInt(r.dur)||120,15,720),room:rm?rm.id:null,tables:tabs,note:String(r.note||'').slice(0,300),status:'ok'}});
-  if(!IMP.length){msg('<h2>Nichts gefunden</h2><p class="hint">Auf dem Foto wurde keine Reservierung erkannt.</p><div class="mf"><span class="sp"></span><button class="btn" data-x>OK</button></div>');return}
+  if(!IMP.length){msg(`<h2>Nichts gefunden</h2><p class="hint">${esc(src[0].toUpperCase()+src.slice(1))} wurde keine Reservierung erkannt.</p><div class="mf"><span class="sp"></span><button class="btn" data-x>OK</button></div>`);return}
   if(IMP.length===1){const r=IMP[0];IMP=null;closeModal();return openRes(r)}
   msg(`<div class="mh"><h2>${IMP.length} Reservierungen erkannt</h2><button type="button" class="ib" data-x aria-label="Schließen">×</button></div><p class="hint">Bitte kurz prüfen. Einzelheiten kannst du danach in der Liste ändern.</p>
   <div class="rv">${IMP.map((r,i)=>{const rm=S.rooms.find(x=>x.id===r.room);M=r;const cl=r.tables.map(clash).filter(Boolean);M=null;
@@ -505,14 +516,102 @@ Regeln: Nur was auf dem Foto steht, nichts erfinden. Ohne Datum: null. Steht ein
   <div class="mf"><span class="sp"></span><button class="btn ghost" data-x>Abbrechen</button><button class="btn" id="impGo">Übernehmen</button></div>`);
 }
 
+/* Spracheingabe */
+let DICT=null,VO=null;const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+const MICSVG='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+$('voiceBtn').onclick=()=>openVoice();
+function openVoice(){closeModal();VO={text:'',partial:'',listening:false,rec:null};const can=!!(DICT||SR);
+  msg(`<div class="mh"><h2>Per Sprache eintragen</h2><button type="button" class="ib" data-x aria-label="Schließen">×</button></div>
+  <p class="vex">Sag z. B. <b>„Familie Huber, 4 Personen, morgen um 19 Uhr, Tisch 5, für 3 Stunden“</b> oder <b>„Huber ist angekommen“</b>.</p>
+  ${can?`<button type="button" class="mic" id="micBtn" aria-pressed="false">${MICSVG}<span id="micSt">Tippen zum Sprechen</span></button>`:'<p class="hint">Spracherkennung wird in diesem Browser nicht unterstützt – du kannst den Text unten tippen.</p>'}
+  <label>Erkannter Text<textarea id="vText" rows="3" placeholder="Hier erscheint, was du sagst. Du kannst es auch tippen oder korrigieren."></textarea></label>
+  <p class="warn" id="vWarn" aria-live="polite"></p>
+  <div class="mf"><span class="sp"></span><button type="button" class="btn ghost" data-x>Abbrechen</button><button type="button" class="btn" id="vGo">Übernehmen</button></div>`);
+  if(can)startMic();else $('vText').focus();
+}
+function showVT(){const t=$('vText');if(t&&VO&&document.activeElement!==t)t.value=(VO.text+' '+VO.partial).trim()}
+function micState(on){if(!VO)return;VO.listening=on;const b=$('micBtn');if(b){b.setAttribute('aria-pressed',on);$('micSt').textContent=on?'Hört zu … tippen zum Stoppen':'Tippen zum Sprechen'}}
+function micErr(e){const c=String(e&&(e.code||e.error||e.message)||e);micState(false);const w=$('vWarn');
+  if(w)w.textContent=/not_granted|not-allowed|denied|service-not-allowed/i.test(c)?'Das Mikrofon ist nicht freigegeben – du kannst den Text auch tippen.':/no-speech/.test(c)?'Nichts gehört – tippe nochmal aufs Mikrofon.':'Spracheingabe gerade nicht möglich – du kannst den Text tippen.'}
+function startMic(){if(!VO)return;const w=$('vWarn');if(w)w.textContent='';
+  if(DICT){try{DICT.start().catch(micErr)}catch(e){micErr(e)}return}
+  if(SR){try{const r=new SR();r.lang='de-AT';r.interimResults=true;r.continuous=true;VO.rec=r;
+    r.onresult=e=>{if(!VO)return;let fin='',part='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else part+=t}
+      if(fin)VO.text=(VO.text+' '+fin).trim();VO.partial=part;showVT()};
+    r.onstart=()=>micState(true);r.onend=()=>{micState(false);if(VO&&VO.partial){VO.text=(VO.text+' '+VO.partial).trim();VO.partial='';showVT()}};r.onerror=ev=>micErr(ev.error);r.start()}catch(e){micErr(e)}}
+}
+function stopMic(){if(!VO)return;if(DICT&&VO.listening){try{DICT.stop().catch(()=>{})}catch(e){}}if(VO.rec){try{VO.rec.stop()}catch(e){}}}
+$('modal').addEventListener('click',e=>{if(!VO)return;if(e.target.closest('#micBtn')){if(VO.listening)stopMic();else startMic()}else if(e.target.closest('#vGo'))voiceGo()});
+$('modal').addEventListener('input',e=>{if(VO&&e.target.id==='vText'){VO.text=e.target.value;VO.partial=''}});
+const NUMW={ein:1,eine:1,einen:1,einer:1,eins:1,zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,zwölf:12,dreizehn:13,vierzehn:14,fünfzehn:15,sechzehn:16,siebzehn:17,achtzehn:18,neunzehn:19,zwanzig:20,dreißig:30,vierzig:40,fünfzig:50};
+const nw=w=>{w=String(w||'').toLowerCase();return/^\d+$/.test(w)?+w:NUMW[w]};
+const MON=['januar','februar','märz','april','mai','juni','juli','august','september','oktober','november','dezember'];
+const STOPW=new Set('reservierung reserviere reservieren bitte neue neuer eine einen ein für tisch tische personen person leute gäste uhr heute morgen übermorgen stunden stunde telefon notiz am um und mit ich wir hätten möchte gern gerne hallo mittags abends mittag abend im in zum zur'.split(' '));
+function parseLocal(txt){const o={};let t=' '+txt.replace(/\s+/g,' ')+' ',m;
+  if(m=t.match(/(?:telefon(?:nummer)?|tel\.?|handy(?:nummer)?|nummer)\s*:?\s*(\+?\d[\d\s\/-]{4,}\d)/i)){o.phone=m[1].replace(/\s+/g,' ').trim();t=t.replace(m[0],' ')}
+  if(m=t.match(/(?:notiz|anmerkung|hinweis|bemerkung|wunsch)\s*:?\s*(.+)$/i)){o.note=m[1].replace(/[.,;\s]+$/,'').trim();t=t.replace(m[0],' ')}
+  let lo=t.toLowerCase(),dd=null;
+  if(m=lo.match(/\b(\d{1,2})\.\s*(\d{1,2})\.(?:\s*(\d{2,4}))?/)){dd=new Date();dd.setMonth(+m[2]-1,+m[1]);if(m[3])dd.setFullYear(+(m[3].length===2?'20'+m[3]:m[3]));lo=lo.replace(m[0],' ')}
+  else if(m=lo.match(/\b(\d{1,2})\.?\s*(jänner|januar|februar|feber|märz|april|mai|juni|juli|august|september|oktober|november|dezember)/)){const mi=m[2]==='jänner'?0:m[2]==='feber'?1:MON.indexOf(m[2]);dd=new Date();dd.setMonth(mi,+m[1]);lo=lo.replace(m[0],' ')}
+  if(dd){if(ymd(dd)<today()&&!/\d{4}/.test(txt))dd.setFullYear(dd.getFullYear()+1)}
+  else if(/übermorgen/.test(lo)){dd=new Date();dd.setDate(dd.getDate()+2)}
+  else if(/\bmorgen\b/.test(lo)){dd=new Date();dd.setDate(dd.getDate()+1)}
+  else if(/\bheute\b/.test(lo))dd=new Date();
+  else{const WD=['sonntag','montag','dienstag','mittwoch','donnerstag','freitag','samstag'],i=WD.findIndex(w=>lo.includes(w));if(i>=0){dd=new Date();let k=(i-dd.getDay()+7)%7;if(k===0)k=7;dd.setDate(dd.getDate()+k)}}
+  if(dd)o.date=ymd(dd);
+  if(m=lo.match(/(\d+|[a-zäöüß]+)\s*(?:personen|person|leute|gäste|pers\b|erwachsene)/)){const n=nw(m[1]);if(n)o.pers=n;lo=lo.replace(m[0],' ')}
+  if(m=lo.match(/(\d+(?:[.,]5)?|eine|einer|zwei|drei|vier|fünf|sechs|sieben|acht|anderthalb|eineinhalb)\s*(?:stunden|stunde|std)\b/)){const v=/anderthalb|eineinhalb/.test(m[1])?1.5:(parseFloat(m[1].replace(',','.'))||nw(m[1]));if(v)o.dur=Math.round(v*60);lo=lo.replace(m[0],' ')}
+  let tabs=[];if(m=lo.match(/tisch(?:e|nummer)?\s+((?:\d+|[a-zäöüß]+)(?:\s*(?:,|und|\+|&)\s*(?:\d+|[a-zäöüß]+))*)/)){tabs=m[1].split(/\s*(?:,|und|\+|&)\s*/).map(x=>nw(x)!=null?String(nw(x)):x).filter(Boolean);lo=lo.replace(m[0],' ')}
+  let h=null,mi=0;
+  if(m=lo.match(/halb\s+(\d{1,2}|[a-zäöüß]+)/)){const n=nw(m[1]);if(n){h=n-1;mi=30}}
+  else if(m=lo.match(/viertel\s+nach\s+(\d{1,2}|[a-zäöüß]+)/)){const n=nw(m[1]);if(n){h=n;mi=15}}
+  else if(m=lo.match(/(?:dreiviertel|viertel\s+vor)\s+(\d{1,2}|[a-zäöüß]+)/)){const n=nw(m[1]);if(n){h=n-1;mi=45}}
+  else if(m=lo.match(/(\d{1,2})[:.](\d{2})/)){h=+m[1];mi=+m[2]}
+  else if(m=lo.match(/(\d{1,2}|[a-zäöüß]+)\s*uhr(?:\s*(\d{1,2}|[a-zäöüß]+))?/)){const n=nw(m[1]);if(n!=null){h=n;mi=nw(m[2])||0}}
+  if(h!=null&&h<=24){if(h>=1&&h<=9&&!/morgens|früh|vormittag|frühstück/.test(lo))h+=12;o.time=pad(h%24)+':'+pad(Math.min(mi,59))}
+  let rm=S.rooms.find(r=>lo.includes(r.name.toLowerCase()));
+  if(tabs.length){const has=r=>r.items.some(i=>i.kind!=='fix'&&i.name.toLowerCase()===tabs[0].toLowerCase());if(!rm||!has(rm))rm=(room()&&has(room())?room():S.rooms.find(has))||rm}
+  rm=rm||room()||S.rooms[0];if(rm){o.room=rm.id;o.tables=rm.items.filter(i=>i.kind!=='fix'&&tabs.includes(i.name.toLowerCase())).map(i=>i.id)}
+  const nm=(m=txt.match(/(?:auf\s+(?:den\s+)?namen|name)\s*:?\s+([^\d,.;]+?)(?=,|\.|;|\s+\d|\s+(?:für|um|am|mit|tisch|heute|morgen)\b|$)/i))?m[1]
+    :(m=txt.match(/\bfür\s+((?:familie|herrn?|frau|firma|gruppe)\s+)?([A-ZÄÖÜ][\wäöüßÄÖÜ'-]+(?:\s+(?:&|und)\s+[A-ZÄÖÜ][\wäöüßÄÖÜ'-]+|\s+[A-ZÄÖÜ][\wäöüßÄÖÜ'-]+)?)/))&&!STOPW.has(m[2].split(' ')[0].toLowerCase())?(m[1]||'')+m[2]
+    :(()=>{const ws=txt.split(/[,.;]/)[0].split(/\s+/).filter(Boolean),bad=w=>STOPW.has(w.toLowerCase())||/\d/.test(w)||NUMW[w.toLowerCase()]!=null;let i=0;while(i<ws.length&&bad(ws[i]))i++;const out=[];while(i<ws.length&&!bad(ws[i])&&out.length<3)out.push(ws[i++]);return out.join(' ')})();
+  const NOT=/^(personen|uhr|tisch|stunden)$/i;
+  if(nm&&!NOT.test(nm.trim()))o.name=nm.trim().replace(/\s+/g,' ').split(' ').map(w=>w==='und'||w==='&'?w:w[0].toUpperCase()+w.slice(1)).join(' ').slice(0,80);
+  return o}
+function arrivedCmd(txt){const m=txt.match(/^\s*(.+?)\s+(?:ist|sind)\s+(?:jetzt\s+|gerade\s+)?(?:angekommen|da|eingetroffen|gekommen)\b/i);if(!m)return false;
+  const cand=m[1].replace(/^(die|der|das|familie|herr|frau|gruppe|firma)\s+/i,'').toLowerCase().trim(),words=cand.split(/\s+/).filter(w=>w.length>2);
+  const open=S.res.filter(r=>r.date===today()&&r.status==='ok'),nmn=nowMin();
+  const hits=open.filter(r=>{const n=r.name.toLowerCase();return n.includes(cand)||words.some(w=>n.includes(w))}).sort((a,b)=>Math.abs(toMin(a.time)-nmn)-Math.abs(toMin(b.time)-nmn));
+  if(!hits.length){$('vWarn').textContent=`Heute gibt es keine offene Reservierung für „${m[1].trim()}“.`;return true}
+  const r=hits[0];r.status='da';VO&&stopMic();save();renderAll();
+  msg(`<p class="vok">${esc(r.name)} (${esc(r.time)}, ${esc(r.pers)} Pers.) ist als angekommen abgehakt.</p>${hits.length>1?`<p class="hint">Es gab mehrere passende Namen – genommen wurde die Reservierung, die zeitlich am nächsten liegt.</p>`:''}<div class="mf"><span class="sp"></span><button class="btn" data-x>OK</button></div>`);
+  return true}
+async function voiceGo(){const ta=$('vText');let txt=((ta&&ta.value)||(VO.text+' '+VO.partial)).trim();stopMic();
+  if(!txt){$('vWarn').textContent='Noch nichts erkannt – sprich oder tippe die Reservierung.';return}
+  if(arrivedCmd(txt))return;
+  if(SM){const ab=AB=new AbortController();msg('<div class="spin"><i></i><p>Reservierung wird erkannt …</p><button class="btn ghost" id="impAbort">Abbrechen</button></div>');
+    const tl=S.rooms.map(r=>`- ${r.name}: Tische ${r.items.filter(i=>i.kind!=='fix').map(i=>i.name).join(', ')||'keine'}`).join('\n');
+    const prompt=`Wandle diesen gesprochenen Text eines Restaurant-Mitarbeiters in Reservierungen um. Heute ist ${today()} (${new Date().toLocaleDateString('de-AT',{weekday:'long'})}), gewählter Tag ${U.date}, jetzt ${toT(nowMin())} Uhr.
+Räume und Tische:\n${tl}
+Text: «${txt.slice(0,2000)}»
+Antworte NUR mit JSON: {"reservations":[{"name":"","pers":2,"date":"YYYY-MM-DD oder null","time":"HH:MM oder null","dur":"Minuten oder null","phone":"","note":"","room":"Raumname oder null","tables":["Tischname"]}]}
+Regeln: Nichts erfinden. Uhrzeiten wie "halb acht" oder "um 7" sind im Restaurant abends (19:30, 19:00), außer es steht Mittag/früh dabei. "morgen", Wochentage usw. in ein Datum umrechnen. Dauer/Endzeit ("3 Stunden", "bis 22 Uhr") in Minuten.`;
+    try{let out;if(typeof SM.json==='function')out=await SM.json(prompt,{modelTier:'quick',signal:ab.signal});else{const r=await SM(prompt,{modelTier:'quick',signal:ab.signal});const s2=r.text||'';out=JSON.parse(s2.slice(s2.indexOf('{'),s2.lastIndexOf('}')+1))}
+      if(ab.signal.aborted)return;AB=null;VO=null;
+      return showParsed((out&&Array.isArray(out.reservations)?out.reservations:[]).filter(r=>r&&r.name),'im Gesagten')}
+    catch(e){if(ab.signal.aborted)return;AB=null}}
+  VO=null;closeModal();openRes(parseLocal(txt));
+}
 let lastAct=Date.now();['pointerdown','keydown','input'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},true));
 function tick(force){if(!U.live&&!M&&!drag&&!U.q&&Date.now()-lastAct>3*60e3){U.live=true;force=true}
   if(!U.live||drag)return;const d=today(),t=toT(nowMin());if(!force&&d===U.date&&t===U.time)return;U.date=d;U.time=t;persistUI();renderHeader();renderTabs();renderPlan();renderList();renderGuests()}
 const clk=()=>{const d=new Date();$('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};clk();setInterval(()=>{clk();tick();if(new Date().getSeconds()===0&&!U.live)renderGuests()},1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 renderAll();setView(location.hash.slice(1)||U.view);setSync('wait');
 (async()=>{try{SM=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){SM=null}
-  if(SM){try{const l=SM.limits?await SM.limits():{images:true};if(l&&l.images===false)SM=null}catch(e){}}
-  $('photoBtn').hidden=!SM})();
+  if(SM){try{const l=SM.limits?await SM.limits():{images:true};if(l&&l.images===false)SMimg=false}catch(e){}}
+  $('photoBtn').hidden=!SM||!SMimg})();
+(async()=>{try{DICT=window.claude&&window.claude.use?await window.claude.use('dictation'):null}catch(e){DICT=null}
+  if(DICT){try{DICT.onPartial(({text})=>{if(VO){VO.partial=text||'';showVT()}});DICT.onFinal(({text})=>{if(VO){VO.text=(VO.text+' '+(text||'')).trim();VO.partial='';showVT()}});DICT.onState(({state,reason})=>{micState(state==='listening')})}catch(e){DICT=null}}})();
 (async()=>{let a=null;try{a=window.claude&&window.claude.use?await window.claude.use('artifact'):null}catch(e){}
   A=a;aState=A?'on':'off';
   if(!A){try{const l=JSON.parse(localStorage.getItem('resv-data')||'null');if(l&&l.rooms&&!edited){S=l;renderAll()}}catch(e){}setSync('local')}else setSync('ok');
