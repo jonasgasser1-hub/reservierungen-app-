@@ -38,6 +38,7 @@ header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bott
 .when input{width:auto!important;font-variant-numeric:tabular-nums}
 .ib{min-width:40px;height:40px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);font-size:20px;line-height:1;cursor:pointer;padding:0 10px}
 .chip{height:40px;padding:0 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500}
+.chip.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);font-weight:600}
 .tbar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:16px 0 6px}
 .sync{font-size:12px;color:var(--muted);margin-left:auto}
 .tabs{display:flex;gap:4px;background:var(--sunk);padding:3px;border-radius:999px;overflow-x:auto;max-width:100%}
@@ -212,14 +213,15 @@ function seed(){
 
 let S=null;try{S=JSON.parse($('state').textContent)}catch(e){}
 if(!S||!S.rooms)S=seed();
-let U={room:null,date:today(),time:nowSlot(),edit:false,sel:null,q:''};
-try{const u=JSON.parse(localStorage.getItem('resv-ui')||'null');if(u&&Date.now()-u.ts<20*60e3)Object.assign(U,{room:u.room,date:u.date,time:u.time,edit:u.edit})}catch(e){}
+let U={room:null,date:today(),time:nowSlot(),edit:false,sel:null,q:'',live:true};
+try{const u=JSON.parse(localStorage.getItem('resv-ui')||'null');if(u&&Date.now()-u.ts<20*60e3)Object.assign(U,{room:u.room,date:u.date,time:u.time,edit:u.edit,live:u.live!==false})}catch(e){}
+if(U.live){const d0=new Date();U.date=today();U.time=toT(d0.getHours()*60+d0.getMinutes())}
 let A,aState='wait',pending=false,edited=false,mode='rw',timer=null,M=null,FS=14;
 const room=()=>S.rooms.find(r=>r.id===U.room);
 const item=id=>{for(const r of S.rooms)for(const it of r.items)if(it.id===id)return it};
 const tName=id=>{const it=item(id);return it?it.name:'?'};
 function ensure(){if(!room())U.room=S.rooms[0]?S.rooms[0].id:null;if(U.sel&&!item(U.sel))U.sel=null}
-function persistUI(){try{localStorage.setItem('resv-ui',JSON.stringify({room:U.room,date:U.date,time:U.time,edit:U.edit,ts:Date.now()}))}catch(e){}}
+function persistUI(){try{localStorage.setItem('resv-ui',JSON.stringify({room:U.room,date:U.date,time:U.time,edit:U.edit,live:U.live,ts:Date.now()}))}catch(e){}}
 const SYNC={ok:'Gespeichert',saving:'Speichert …',local:'Nur in diesem Browser gespeichert',ro:'Nur Ansicht – Änderungen werden nicht gespeichert',conflict:'Jemand hat gleichzeitig gespeichert – lädt neu',err:'Speichern fehlgeschlagen – bitte erneut versuchen',wait:''};
 const setSync=k=>{$('sync').textContent=SYNC[k]||''};
 
@@ -274,7 +276,7 @@ function renderTabs(){
   $('tabs').innerHTML=S.rooms.map(r=>{const c=S.res.filter(x=>x.room===r.id&&x.date===U.date&&active(x)).length;
     return`<button class="tab${r.id===U.room?' on':''}" data-room="${esc(r.id)}">${esc(r.name)}<small>${c||''}</small></button>`}).join('')+'<button class="tab add" id="addRoom">+ Raum</button>';
 }
-function renderHeader(){$('date').value=U.date;$('time').value=U.time;$('slider').value=toMin(U.time);
+function renderHeader(){const lb=$('dToday');lb.textContent=U.live?'● Live':'Jetzt';lb.classList.toggle('on',U.live);lb.title=U.live?'Die Zeit läuft mit der aktuellen Uhrzeit mit':'Zur aktuellen Uhrzeit springen';$('date').value=U.date;$('time').value=U.time;$('slider').value=toMin(U.time);
   $('editBtn').textContent=U.edit?'Fertig':'Raumplan bearbeiten';$('sample').textContent=S.sample?'Beispieldaten – einfach überschreiben oder löschen.':''}
 function renderLoad(){
   const rm=room();$('loadRoom').textContent=rm?'· '+rm.name:'';
@@ -288,7 +290,7 @@ function renderLoad(){
     return`<button class="bar${p>=85?' hi':''}${cur>=s.m&&cur<s.m+30?' cur':''}" data-m="${s.m}" title="${toT(s.m)}: ${s.g} Gäste · ${p} %" aria-label="${toT(s.m)} Uhr, ${s.g} Gäste, ${p} Prozent"><i style="height:${p}%"></i></button>`}).join('');
   $('loadKpi').innerHTML=`<b>${Math.round(now.g/seats*100)} %</b> um ${esc(U.time)} · ${now.g} von ${seats} Plätzen · ${now.t} von ${tabs.length} Tischen`+(peak.g?` · Spitze ${toT(peak.m)} (${Math.round(peak.g/seats*100)} %)`:'');
 }
-$('bars').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;U.time=toT(+b.dataset.m);persistUI();renderHeader();renderPlan();renderList()};
+$('bars').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;U.time=toT(+b.dataset.m);U.live=false;persistUI();renderHeader();renderPlan();renderList()};
 function renderList(){
   renderLoad();
   const q=U.q.trim().toLowerCase(),t=toMin(U.time);
@@ -318,7 +320,7 @@ function arm(b,txt){if(b.dataset.armed)return true;b.dataset.armed=1;const o=b.t
 
 /* Reservierungs-Dialog */
 function openRes(r0){
-  M={name:'',phone:'',pers:2,date:U.date,time:U.time,dur:120,room:U.room,tables:[],note:'',status:'ok',...JSON.parse(JSON.stringify(r0))};
+  M={name:'',phone:'',pers:2,date:U.date,time:U.live?toT(Math.min(1425,Math.ceil(nowMin()/15)*15)):U.time,dur:120,room:U.room,tables:[],note:'',status:'ok',...JSON.parse(JSON.stringify(r0))};
   const durs=[60,90,120,150,180,210,240,300,360,480];if(!durs.includes(+M.dur))durs.push(+M.dur);
   $('modal').innerHTML=`<form class="card" id="f" novalidate><div class="mh"><h2>${M.id?'Reservierung bearbeiten':'Neue Reservierung'}</h2><button type="button" class="ib" data-x aria-label="Schließen">×</button></div>
   <label>Name<input name="name" required autocomplete="off" value="${esc(M.name)}"></label>
@@ -349,20 +351,20 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.close
   if(e.target.id==='mDel'&&arm(e.target,'Wirklich löschen?')){S.res=S.res.filter(r=>r.id!==M.id);closeModal();save();renderAll()}
   if(e.target.id==='mGone'){readForm();M.dur=Math.max(15,Math.ceil((nowMin()-toMin(M.time))/15)*15);M.status='da';S.res=S.res.map(r=>r.id===M.id?M:r);closeModal();save();renderAll()}
   const imp=e.target.closest('#impGo');if(imp&&IMP){const pick=[...$('modal').querySelectorAll('.rv input:checked')].map(i=>IMP[+i.value]);
-    pick.forEach(r=>S.res.push({...r,id:'b'+uid()}));closeModal();if(pick.length){U.date=pick[0].date;U.room=pick[0].room;save()}renderAll()}
+    pick.forEach(r=>S.res.push({...r,id:'b'+uid()}));closeModal();if(pick.length){U.date=pick[0].date;U.room=pick[0].room;if(U.date!==today())U.live=false;save()}renderAll()}
   if(e.target.closest('#impAbort'))closeModal()});
 $('modal').addEventListener('submit',e=>{e.preventDefault();readForm();if(!M.name){$('f').elements.name.focus();$('warn').textContent='Bitte einen Namen eintragen.';return}
   if(M.id)S.res=S.res.map(r=>r.id===M.id?M:r);else{M.id='b'+uid();S.res.push(M)}
-  U.date=M.date;U.room=M.room;closeModal();save();renderAll()});
+  U.date=M.date;U.room=M.room;if(M.date!==today())U.live=false;closeModal();save();renderAll()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)closeModal()});
 
 /* Kopf, Räume, Liste */
-const setDate=d=>{if(d){U.date=d;persistUI();renderAll()}};
+const setDate=d=>{if(d){U.date=d;U.live=false;persistUI();renderAll()}};
 const shift=n=>{const d=new Date(U.date+'T12:00');d.setDate(d.getDate()+n);setDate(ymd(d))};
-$('dPrev').onclick=()=>shift(-1);$('dNext').onclick=()=>shift(1);$('dToday').onclick=()=>{U.time=nowSlot();setDate(today())};
+$('dPrev').onclick=()=>shift(-1);$('dNext').onclick=()=>shift(1);$('dToday').onclick=()=>{U.live=true;tick(true)};
 $('date').onchange=e=>setDate(e.target.value);
-$('time').onchange=e=>{if(e.target.value){U.time=e.target.value;persistUI();renderHeader();renderPlan();renderList()}};
-$('slider').oninput=e=>{U.time=toT(+e.target.value);$('time').value=U.time;renderPlan();renderList();persistUI()};
+$('time').onchange=e=>{if(e.target.value){U.time=e.target.value;U.live=false;persistUI();renderHeader();renderPlan();renderList()}};
+$('slider').oninput=e=>{U.time=toT(+e.target.value);U.live=false;renderHeader();renderPlan();renderList();persistUI()};
 $('q').oninput=e=>{U.q=e.target.value;renderList()};
 $('newRes').onclick=()=>openRes({});
 $('editBtn').onclick=()=>{U.edit=!U.edit;U.sel=null;persistUI();renderAll()};
@@ -370,7 +372,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='addRoom'){const r={id:'r'+uid(),name:'Neuer Raum',w:800,h:500,items:[]};S.rooms.push(r);U.room=r.id;U.edit=true;U.sel=null;save();renderAll();const n=$('rName');if(n){n.focus();n.select()}return}
   U.room=b.dataset.room;U.sel=null;persistUI();renderAll()};
 $('list').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=S.res.find(x=>x.id===b.dataset.r);if(!r)return;
-  U.room=r.room;U.date=r.date;U.time=r.time;renderAll();openRes(r)};
+  U.room=r.room;U.date=r.date;U.time=r.time;U.live=false;renderAll();openRes(r)};
 
 /* Plan: antippen, ziehen */
 const svg=$('plan');let drag=null;
@@ -446,6 +448,10 @@ Regeln: Nur was auf dem Foto steht, nichts erfinden. Ohne Datum: null. Steht ein
   <div class="mf"><span class="sp"></span><button class="btn ghost" data-x>Abbrechen</button><button class="btn" id="impGo">Übernehmen</button></div>`);
 }
 
+let lastAct=Date.now();['pointerdown','keydown','input'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},true));
+function tick(force){if(!U.live&&!M&&!drag&&!U.q&&Date.now()-lastAct>3*60e3){U.live=true;force=true}
+  if(!U.live||drag)return;const d=today(),t=toT(nowMin());if(!force&&d===U.date&&t===U.time)return;U.date=d;U.time=t;persistUI();renderHeader();renderTabs();renderPlan();renderList()}
+setInterval(tick,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 renderAll();setSync('wait');
 (async()=>{try{SM=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){SM=null}
   if(SM){try{const l=SM.limits?await SM.limits():{images:true};if(l&&l.images===false)SM=null}catch(e){}}
