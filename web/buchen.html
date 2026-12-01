@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5F6446">
+<title>Tisch reservieren</title>
+<link rel="icon" href="/icons/icon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<style>
+/* VOICE: warm, ruhig, schnell – Gäste reservieren in drei Schritten
+   IDEA: die Reservierungskarte am Empfang von Langwies
+   PICTURE: die Auswahl selbst – Personen, Tage und freie Uhrzeiten als große Felder
+   COLOUR and TYPE: Langwies-Oliv auf Steingrau, Systemschrift
+   LAYOUT: eine ruhige Spalte, Schritt für Schritt */
+:root{--bg:#F2F2EE;--surface:#fff;--sunk:#EAEAE4;--line:#D8D8D2;--fg:#1C1C1E;--muted:#6C6C70;--accent:#5F6446;--accent-ink:#fff;--accent-soft:#E8EADD;--ok:#2F9A58;--ok-soft:#DCEFD9;--bad:#D4382C;--bad-soft:#F6D9D2;--r:10px;color-scheme:light}
+@media (prefers-color-scheme: dark){:root{--bg:#000;--surface:#1C1C1E;--sunk:#2C2C2E;--line:#38383A;--fg:#F2F2F7;--muted:#98989F;--accent:#AEB98C;--accent-ink:#1A1C12;--accent-soft:#2C3024;--ok:#52C27A;--ok-soft:#1E3324;--bad:#F0665A;--bad-soft:#3D1C1A;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{background:var(--surface);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;display:flex;align-items:center;gap:10px}
+header img{width:32px;height:32px;border-radius:7px}header b{letter-spacing:.14em;text-transform:uppercase;font-size:15px}
+.hero{background:var(--accent);color:var(--accent-ink);padding:26px 16px 30px}
+.hero div{max-width:560px;margin:0 auto}.hero h1{font-size:clamp(26px,6vw,34px);line-height:1.1;margin:0 0 6px;text-wrap:balance}.hero p{margin:0;opacity:.85}
+main{max-width:560px;margin:-16px auto 0;padding:0 14px 40px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:18px;box-shadow:0 6px 24px rgb(0 0 0/.06)}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 8px;font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-width:48px;min-height:48px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-weight:600;cursor:pointer;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip:disabled{color:var(--muted);background:var(--sunk);border-color:var(--sunk);cursor:not-allowed;text-decoration:line-through;font-weight:400}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;margin:0 -2px}
+.day{flex:none;scroll-snap-align:start;width:68px;min-height:72px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;cursor:pointer;display:grid;place-content:center;text-align:center;line-height:1.15;padding:6px 2px}
+.day small{font-size:12px;color:var(--muted);font-weight:500}.day b{font-size:22px;font-variant-numeric:tabular-nums}.day span{font-size:12px;color:var(--muted)}
+.day[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.day[aria-pressed="true"] small,.day[aria-pressed="true"] span{color:var(--accent-ink);opacity:.85}
+.day:disabled{background:var(--sunk);border-color:var(--sunk);color:var(--muted);cursor:not-allowed}
+.other{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:14px;color:var(--muted)}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px}
+.times .chip{border-radius:10px;padding:0}
+.grp{font-size:13px;color:var(--muted);margin:10px 0 6px;font-weight:500}
+.hint{margin:0;color:var(--muted);font-size:14px}
+.msg{margin:0;padding:12px 14px;border-radius:var(--r);background:var(--sunk);color:var(--fg);font-size:15px}
+.err{background:var(--bad-soft);color:var(--bad);font-weight:600}
+label{display:grid;gap:6px;font-size:14px;color:var(--muted);font-weight:500}
+input,textarea,select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;font-size:16px;background:var(--surface);color:var(--fg)}
+.cb{display:flex;gap:10px;align-items:flex-start;color:var(--fg);font-weight:400}.cb input{width:22px;min-height:22px;height:22px;margin-top:1px;accent-color:var(--accent);flex:none}
+.cb a{color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 20px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;cursor:pointer;text-decoration:none;width:100%}
+.btn.ghost{background:var(--surface);color:var(--fg);border-color:var(--line);font-weight:600}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--accent-soft);border-radius:var(--r);padding:12px 14px}
+.sum b{font-size:17px}.sum button{border:0;background:transparent;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;min-height:44px;padding:0 6px}
+.done{text-align:center;display:grid;gap:12px;justify-items:center}
+.tick{width:64px;height:64px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center}
+.done dl{display:grid;grid-template-columns:auto auto;gap:4px 16px;margin:0;text-align:left}.done dt{color:var(--muted)}.done dd{margin:0;font-weight:600}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+footer{max-width:560px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:13px;text-align:center;display:grid;gap:6px}footer a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp 1s linear infinite;margin:10px auto}@keyframes sp{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+</style>
+</head>
+<body>
+<header><img src="/icons/icon-180.png" alt="" width="32" height="32"><b id="hName">Langwies</b></header>
+<div class="hero"><div><h1>Tisch reservieren</h1><p id="heroSub">In einer Minute erledigt – Sie bekommen sofort eine Bestätigung.</p></div></div>
+<main>
+  <section class="card" id="step1" aria-labelledby="s1h">
+    <h1 id="s1h" class="hp">Datum, Uhrzeit und Personen wählen</h1>
+    <div><h2>Personen</h2><div class="chips" id="pers"></div><p class="hint" id="groupHint" style="margin-top:8px"></p></div>
+    <div><h2>Datum</h2><div class="days" id="days"></div><label class="other">Anderes Datum<input type="date" id="dateIn" style="max-width:190px;min-height:44px"></label></div>
+    <div><h2>Uhrzeit</h2><div id="times" aria-live="polite"></div></div>
+  </section>
+  <form class="card" id="step2" hidden novalidate>
+    <div class="sum"><div><b id="sumT"></b><div class="hint" id="sumD"></div></div><button type="button" id="back">Ändern</button></div>
+    <label>Name *<input name="name" autocomplete="name" required maxlength="80"></label>
+    <label>E-Mail *<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
+    <label>Telefon (für Rückfragen)<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
+    <label>Anmerkung (optional)<textarea name="note" rows="2" maxlength="600" placeholder="z. B. Kinderstuhl, Allergien, Anlass"></textarea></label>
+    <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <label class="cb"><input type="checkbox" name="consent" required><span id="consentTxt">Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Reservierung gespeichert werden.</span></label>
+    <p class="msg" id="note" hidden></p>
+    <p class="msg err" id="err" hidden></p>
+    <button class="btn" id="go">Verbindlich reservieren</button>
+  </form>
+  <section class="card done" id="step3" hidden aria-live="polite"></section>
+</main>
+<footer id="foot"></footer>
+<script type="application/json" id="info">/*__DATA__*/null</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+let I={name:'Langwies',maxPers:8,daysAhead:60,hours:{},closedDays:[],online:true};
+try{const j=JSON.parse($('info').textContent);if(j)I=j}catch(e){}
+const st={pers:2,date:null,time:null};
+document.title='Tisch reservieren – '+I.name;$('hName').textContent=I.name;
+const open=d=>(I.hours[new Date(d+'T12:00').getDay()]||[]).length>0&&!I.closedDays.includes(d);
+const fmtLong=d=>new Date(d+'T12:00').toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});
+const tel=I.phone?`<a href="tel:${esc(I.phone.replace(/[^\d+]/g,''))}">${esc(I.phone)}</a>`:'';
+
+/* Fußzeile */
+$('foot').innerHTML=[I.address?esc(I.address):'',I.phone?'Telefon '+tel:'',[I.imprintUrl?`<a href="${esc(I.imprintUrl)}" target="_blank" rel="noopener">Impressum</a>`:'',I.privacyUrl?`<a href="${esc(I.privacyUrl)}" target="_blank" rel="noopener">Datenschutz</a>`:''].filter(Boolean).join(' · ')].filter(Boolean).map(x=>`<div>${x}</div>`).join('');
+if(I.privacyUrl)$('consentTxt').innerHTML=`Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Reservierung gespeichert werden (<a href="${esc(I.privacyUrl)}" target="_blank" rel="noopener">Datenschutz</a>).`;
+if(I.guestNote){$('note').textContent=I.guestNote;$('note').hidden=false}
+
+if(!I.online){$('step1').innerHTML=`<p class="msg">Online-Reservierungen sind gerade nicht möglich.${I.phone?` Bitte rufen Sie uns an: <b>${tel}</b>`:''}</p>`}
+else{
+/* Personen */
+const maxC=Math.min(I.maxPers,8);
+function drawPers(){$('pers').innerHTML=Array.from({length:maxC},(_,i)=>i+1).map(n=>`<button type="button" class="chip" data-p="${n}" aria-pressed="${st.pers===n}">${n}</button>`).join('')
+  +(I.maxPers>8?`<select id="persMore" aria-label="Mehr Personen" style="width:auto;min-height:48px;border-radius:999px"><option value="">mehr …</option>${Array.from({length:I.maxPers-8},(_,i)=>i+9).map(n=>`<option value="${n}"${st.pers===n?' selected':''}>${n} Personen</option>`).join('')}</select>`:'');
+  $('groupHint').innerHTML=`Mehr als ${I.maxPers} Personen?${I.phone?` Bitte rufen Sie uns an: ${tel}`:' Bitte kontaktieren Sie uns direkt.'}`}
+$('pers').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;st.pers=+b.dataset.p;drawPers();loadTimes()});
+$('pers').addEventListener('change',e=>{if(e.target.id==='persMore'&&e.target.value){st.pers=+e.target.value;drawPers();loadTimes()}});
+
+/* Tage */
+const t0=new Date(I.today+'T12:00'),max=new Date(t0);max.setDate(max.getDate()+I.daysAhead);
+$('dateIn').min=I.today;$('dateIn').max=ymd(max);
+function drawDays(){const out=[];for(let i=0;i<Math.min(14,I.daysAhead+1);i++){const d=new Date(t0);d.setDate(d.getDate()+i);const k=ymd(d),ok=open(k);
+  out.push(`<button type="button" class="day" data-d="${k}" aria-pressed="${st.date===k}"${ok?'':' disabled'} aria-label="${esc(fmtLong(k))}${ok?'':', geschlossen'}"><small>${i===0?'Heute':i===1?'Morgen':d.toLocaleDateString('de-AT',{weekday:'short'})}</small><b>${d.getDate()}</b><span>${ok?d.toLocaleDateString('de-AT',{month:'short'}):'zu'}</span></button>`)}
+  $('days').innerHTML=out.join('')}
+$('days').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;pickDate(b.dataset.d)});
+$('dateIn').addEventListener('change',e=>{if(e.target.value)pickDate(e.target.value)});
+function pickDate(d){st.date=d;st.time=null;drawDays();if($('dateIn').value!==d)$('dateIn').value=d;loadTimes()}
+
+/* Uhrzeiten */
+let ctl=null;
+async function loadTimes(){const box=$('times');if(!st.date){box.innerHTML='<p class="hint">Bitte zuerst ein Datum wählen.</p>';return}
+  if(!open(st.date)){box.innerHTML=`<p class="msg">Am ${esc(fmtLong(st.date))} haben wir geschlossen.</p>`;return}
+  box.innerHTML='<div class="spin" role="status" aria-label="Lädt"></div>';ctl&&ctl.abort();ctl=new AbortController();
+  try{const r=await fetch(`/api/public/slots?date=${st.date}&pers=${st.pers}`,{signal:ctl.signal}),j=await r.json();
+    if(j.tooMany){box.innerHTML=`<p class="msg">Für ${st.pers} Personen reservieren Sie bitte telefonisch${I.phone?': <b>'+tel+'</b>':''}.</p>`;return}
+    const sl=j.slots||[];if(!sl.some(x=>x.ok)){box.innerHTML=`<p class="msg">${sl.length?'':(st.date===I.today?'Für heute sind keine Online-Reservierungen mehr möglich. ':'')}Am ${esc(fmtLong(st.date))} ist für ${st.pers} ${st.pers===1?'Person':'Personen'} leider nichts mehr frei. Bitte wählen Sie einen anderen Tag${I.phone?' oder rufen Sie uns an: '+tel:''}.</p>`;return}
+    const g=[['Mittag',x=>x.time<'15:00'],['Abend',x=>x.time>='15:00']].map(([n,f])=>[n,sl.filter(f)]).filter(([,a])=>a.length);
+    box.innerHTML=g.map(([n,a])=>`${g.length>1?`<div class="grp">${n}</div>`:''}<div class="times">${a.map(x=>`<button type="button" class="chip" data-t="${x.time}"${x.ok?'':' disabled aria-label="'+x.time+', ausgebucht"'}>${x.time}</button>`).join('')}</div>`).join('')}
+  catch(e){if(e.name!=='AbortError')box.innerHTML='<p class="msg err">Die freien Zeiten konnten nicht geladen werden. Bitte versuchen Sie es gleich nochmal.</p>'}}
+$('times').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;st.time=b.dataset.t;
+  $('sumT').textContent=`${st.time} Uhr · ${st.pers} ${st.pers===1?'Person':'Personen'}`;$('sumD').textContent=fmtLong(st.date);
+  $('step1').hidden=true;$('step2').hidden=false;$('err').hidden=true;window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('step2').elements.name.focus(),250)});
+$('back').onclick=()=>{$('step2').hidden=true;$('step1').hidden=false;loadTimes()};
+
+/* Absenden */
+$('step2').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,fd=new FormData(f),E=$('err');
+  const v={name:String(fd.get('name')||'').trim(),email:String(fd.get('email')||'').trim(),phone:String(fd.get('phone')||'').trim(),note:String(fd.get('note')||'').trim(),website:fd.get('website')||'',consent:fd.get('consent')==='on',...st};
+  const bad=!v.name?'name':!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)?'email':!v.consent?'consent':null;
+  if(bad){E.textContent=bad==='name'?'Bitte geben Sie Ihren Namen ein.':bad==='email'?'Bitte geben Sie eine gültige E-Mail-Adresse ein.':'Bitte bestätigen Sie die Einwilligung.';E.hidden=false;f.elements[bad].focus();return}
+  const go=$('go');go.disabled=true;go.textContent='Wird reserviert …';E.hidden=true;
+  try{const r=await fetch('/api/public/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)}),j=await r.json();
+    if(!r.ok){E.textContent=j.error||'Die Reservierung hat nicht geklappt.';E.hidden=false;if(r.status===409){setTimeout(()=>{$('back').click()},2200)}return}
+    done(v,j)}
+  catch(x){E.textContent='Keine Verbindung. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es nochmal.';E.hidden=false}
+  finally{go.disabled=false;go.textContent='Verbindlich reservieren'}});
+function ics(v){const [h,m]=v.time.split(':').map(Number),s=new Date(v.date+'T'+v.time+':00'),e=new Date(s.getTime()+2*3600000),z=d=>d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+pad(d.getUTCMinutes())+'00Z';
+  return URL.createObjectURL(new Blob([`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Langwies//Reservierung//DE\r\nBEGIN:VEVENT\r\nUID:${Date.now()}@langwies\r\nDTSTAMP:${z(new Date())}\r\nDTSTART:${z(s)}\r\nDTEND:${z(e)}\r\nSUMMARY:Reservierung ${I.name.replace(/[,;\n]/g,' ')} (${v.pers} Pers.)\r\n${I.address?'LOCATION:'+I.address.replace(/[,;\n]/g,' ')+'\r\n':''}END:VEVENT\r\nEND:VCALENDAR\r\n`],{type:'text/calendar'}))}
+function done(v,j){$('step2').hidden=true;const s3=$('step3');s3.hidden=false;
+  s3.innerHTML=`<div class="tick"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h2 style="font-size:22px;text-transform:none;letter-spacing:0;color:var(--fg);margin:0">Ihr Tisch ist reserviert!</h2>
+  <dl><dt>Datum</dt><dd>${esc(fmtLong(v.date))}</dd><dt>Uhrzeit</dt><dd>${esc(v.time)} Uhr</dd><dt>Personen</dt><dd>${esc(v.pers)}</dd><dt>Name</dt><dd>${esc(v.name)}</dd></dl>
+  <p class="hint">${j.mail?`Eine Bestätigung ist unterwegs an <b>${esc(v.email)}</b>.`:'Bitte speichern Sie sich den Link unten, um die Reservierung später zu ändern oder zu stornieren.'}</p>
+  <a class="btn ghost" id="cal" download="reservierung.ics">In den Kalender eintragen</a>
+  <a class="btn ghost" href="/b/${encodeURIComponent(j.token)}">Reservierung ansehen oder stornieren</a>
+  <p class="hint">Wir freuen uns auf Ihren Besuch!</p>`;
+  $('cal').href=ics(v);window.scrollTo({top:0,behavior:'smooth'})}
+
+drawPers();drawDays();
+const first=[...Array(14).keys()].map(i=>{const d=new Date(t0);d.setDate(d.getDate()+i);return ymd(d)}).find(open);
+if(first)pickDate(first);else loadTimes();
+}
+}
+</script>
+</body>
+</html>
