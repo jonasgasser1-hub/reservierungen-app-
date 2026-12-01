@@ -38,6 +38,9 @@ header.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bott
 .when input{width:auto!important;font-variant-numeric:tabular-nums}
 .ib{min-width:40px;height:40px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);font-size:20px;line-height:1;cursor:pointer;padding:0 10px}
 .chip{height:40px;padding:0 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500}
+.clock{font-variant-numeric:tabular-nums;font-weight:600;font-size:22px;letter-spacing:.02em;min-width:5.2em;text-align:right}
+@media(max-width:600px){.clock{font-size:18px}}
+.chip{white-space:nowrap}
 .chip.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);font-weight:600}
 .tbar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:16px 0 6px}
 .sync{font-size:12px;color:var(--muted);margin-left:auto}
@@ -140,6 +143,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 10
 <div id="shell">
 <header class="top"><div class="wrap toprow">
   <div class="brand"><img class="logo" src="icons/icon-180.png" alt="" width="30" height="30"><b>Langwies</b><span>Reservierungen</span></div>
+  <span class="clock" id="clock" title="Aktuelle Uhrzeit"></span>
   <div class="when">
     <button class="ib" id="dPrev" aria-label="Vorheriger Tag">‹</button>
     <input type="date" id="date" aria-label="Datum">
@@ -451,7 +455,7 @@ Regeln: Nur was auf dem Foto steht, nichts erfinden. Ohne Datum: null. Steht ein
 let lastAct=Date.now();['pointerdown','keydown','input'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},true));
 function tick(force){if(!U.live&&!M&&!drag&&!U.q&&Date.now()-lastAct>3*60e3){U.live=true;force=true}
   if(!U.live||drag)return;const d=today(),t=toT(nowMin());if(!force&&d===U.date&&t===U.time)return;U.date=d;U.time=t;persistUI();renderHeader();renderTabs();renderPlan();renderList()}
-setInterval(tick,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+const clk=()=>{const d=new Date();$('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())};clk();setInterval(()=>{clk();tick()},1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 renderAll();setSync('wait');
 (async()=>{try{SM=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){SM=null}
   if(SM){try{const l=SM.limits?await SM.limits():{images:true};if(l&&l.images===false)SM=null}catch(e){}}
