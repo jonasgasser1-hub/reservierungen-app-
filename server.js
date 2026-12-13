@@ -45,7 +45,10 @@ const isDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
 const isTime = s => /^\d{2}:\d{2}$/.test(s || '');
 const isEmail = s => /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(s || '');
 const fmtDate = d => new Date(d + 'T12:00').toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const active = r => r.status !== 'storno';
+const active = r => r.status === 'ok' || r.status === 'da'; // Storno, No-Show und Warteliste belegen keinen Tisch
+const STATUSES = ['ok', 'da', 'storno', 'noshow', 'wait'];
+const GUEST_TAGS = ['Allergie', 'Kinderstuhl', 'Geburtstag', 'Rollstuhl', 'Hund'];
+const cleanTags = (a, allow) => [...new Set((Array.isArray(a) ? a : []).map(t => str(t, 20)).filter(t => t && (!allow || allow.includes(t))))].slice(0, 8);
 const log = (...a) => console.log(new Date().toISOString(), ...a);
 
 /* ---------- Standardwerte ---------- */
@@ -156,18 +159,23 @@ function cleanSettings(s) {
     onlineRooms: (Array.isArray(s.onlineRooms) ? s.onlineRooms : []).map(x => str(x, 30)).slice(0, 30), guestNote: str(s.guestNote, 600),
     privacyUrl: /^https:\/\//.test(s.privacyUrl || '') ? str(s.privacyUrl, 300) : '', imprintUrl: /^https:\/\//.test(s.imprintUrl || '') ? str(s.imprintUrl, 300) : '',
     mailConfirm: b(s.mailConfirm), mailReminder: b(s.mailReminder), reminderHours: clamp(Math.round(+s.reminderHours || 24), 1, 168),
-    mailFeedback: b(s.mailFeedback), feedbackDelayMin: clamp(Math.round(+s.feedbackDelayMin || 60), 0, 2880)
+    mailFeedback: b(s.mailFeedback), feedbackDelayMin: clamp(Math.round(+s.feedbackDelayMin || 60), 0, 2880),
+    dayNotes: cleanNotes(s.dayNotes)
   };
+}
+function cleanNotes(n) {
+  const from = ymd(new Date(Date.now() - 30 * 86400000));
+  return Object.fromEntries(Object.entries(n && typeof n === 'object' ? n : {}).filter(([d, v]) => isDate(d) && d >= from && str(v, 300)).slice(-400).map(([d, v]) => [d, str(v, 300)]));
 }
 function cleanRes(c, old) {
   const r = {
     id: str(c.id, 30) || uid('b'), name: str(c.name, 80) || 'Ohne Namen', phone: str(c.phone, 40), email: isEmail(c.email) ? str(c.email, 120) : '',
     pers: clamp(Math.round(+c.pers || 1), 1, 300), date: isDate(c.date) ? c.date : today(), time: isTime(c.time) ? c.time : '18:00',
     dur: clamp(Math.round(+c.dur || 120), 15, 720), room: str(c.room, 30), tables: (Array.isArray(c.tables) ? c.tables : []).map(t => str(t, 30)).slice(0, 20),
-    note: str(c.note, 600), status: ['ok', 'da', 'storno'].includes(c.status) ? c.status : 'ok'
+    note: str(c.note, 600), status: STATUSES.includes(c.status) ? c.status : 'ok', tags: cleanTags(c.tags)
   };
   r.token = old && old.token || token();
-  r.source = old && old.source || 'team';
+  r.source = old && old.source || (c.source === 'walkin' ? 'walkin' : 'team');
   r.created = old && old.created || Date.now();
   r.mail = old && old.mail || {};
   if (old && old.email !== r.email) r.mail = {}; // neue Adresse: Mails neu zulassen
@@ -228,7 +236,7 @@ const resTable = r => `<table role="presentation" cellpadding="0" cellspacing="0
 <tr><td style="color:#6C6C70;padding-right:16px">Datum</td><td><b>${esc(fmtDate(r.date))}</b></td></tr>
 <tr><td style="color:#6C6C70;padding-right:16px">Uhrzeit</td><td><b>${esc(r.time)} Uhr</b></td></tr>
 <tr><td style="color:#6C6C70;padding-right:16px">Personen</td><td><b>${esc(r.pers)}</b></td></tr>
-<tr><td style="color:#6C6C70;padding-right:16px">Name</td><td>${esc(r.name)}</td></tr>${r.note ? `<tr><td style="color:#6C6C70;padding-right:16px">Anmerkung</td><td>${esc(r.note)}</td></tr>` : ''}</table>`;
+<tr><td style="color:#6C6C70;padding-right:16px">Name</td><td>${esc(r.name)}</td></tr>${r.tags && r.tags.length ? `<tr><td style="color:#6C6C70;padding-right:16px">Wünsche</td><td>${esc(r.tags.join(', '))}</td></tr>` : ''}${r.note ? `<tr><td style="color:#6C6C70;padding-right:16px">Anmerkung</td><td>${esc(r.note)}</td></tr>` : ''}</table>`;
 async function sendMail(to, subject, html) {
   if (!mailReady() || !to) return false;
   try {
@@ -318,7 +326,7 @@ function changesSince(since, boot) {
   return {
     boot: BOOT, ver: DB.ver,
     res: [...DB.res.values()].filter(r => r.v > since).map(publicRes),
-    del: DB.tomb.filter(t => t.v > since).map(t => t.id),
+    del: DB.tomb.filter(t => t.v > since && !DB.res.has(t.id)).map(t => t.id), // wiederhergestellte (Rückgängig) nicht löschen
     rooms: DB.roomsV > since ? DB.rooms : undefined,
     settings: DB.settingsV > since ? DB.settings : undefined,
     fb: [...DB.fb.values()].filter(f => (f.v || 0) > since)
@@ -388,6 +396,17 @@ async function handle(req, res) {
       if (pers > DB.settings.maxPers) return json(res, 200, { slots: [], tooMany: true });
       return json(res, 200, { slots: slotsFor(date, pers), closed: DB.settings.closedDays.includes(date) });
     }
+    if (p === '/api/public/next') { // nächste Tage mit freien Zeiten, wenn der gewünschte Tag voll ist
+      const date = url.searchParams.get('date'), pers = clamp(parseInt(url.searchParams.get('pers')) || 2, 1, 300), days = [];
+      if (!DB.settings.online || pers > DB.settings.maxPers || !isDate(date)) return json(res, 200, { days });
+      const d = new Date(date + 'T12:00');
+      for (let i = 0; i < 45 && days.length < 3; i++) {
+        d.setDate(d.getDate() + 1);
+        const ok = slotsFor(ymd(d), pers).filter(x => x.ok);
+        if (ok.length) days.push({ date: ymd(d), times: ok.slice(0, 4).map(x => x.time) });
+      }
+      return json(res, 200, { days });
+    }
     if (p === '/api/public/book' && M === 'POST') {
       if (limited('book:' + ipOf(req), 8, 3600000)) return json(res, 429, { error: 'Zu viele Reservierungen in kurzer Zeit. Bitte rufen Sie uns an.' });
       const b = await body(req), s = DB.settings, pers = clamp(parseInt(b.pers) || 0, 1, 300);
@@ -400,7 +419,7 @@ async function handle(req, res) {
       if (!slot || !slot.ok) return json(res, 409, { error: 'Diese Uhrzeit ist leider nicht mehr frei. Bitte wählen Sie eine andere.' });
       const t = pickTable(b.date, b.time, pers);
       if (!t) return json(res, 409, { error: 'Diese Uhrzeit ist leider nicht mehr frei.' });
-      const r = cleanRes({ name: b.name, email: b.email, phone: b.phone, note: b.note, pers, date: b.date, time: b.time, dur: s.dur, room: t.room, tables: [t.id], status: 'ok' });
+      const r = cleanRes({ name: b.name, email: b.email, phone: b.phone, note: b.note, pers, date: b.date, time: b.time, dur: s.dur, room: t.room, tables: [t.id], status: 'ok', tags: cleanTags(b.tags, GUEST_TAGS) });
       r.source = 'online'; setRes(r);
       log('Online-Buchung', r.date, r.time, r.pers);
       if (s.mailConfirm) mailConfirm(r); mailNotify(r);

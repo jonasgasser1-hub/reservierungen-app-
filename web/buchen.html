@@ -57,6 +57,11 @@ footer{max-width:560px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp 1s linear infinite;margin:10px auto}@keyframes sp{to{transform:rotate(1turn)}}
 @media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.alts{display:grid;gap:10px;margin-top:12px}.alt{border:1px solid var(--line);border-radius:var(--r);padding:10px 12px}.alt b{display:block;margin-bottom:8px}
+.alt .chips .chip{border-radius:10px;min-height:44px}
+.wish{display:flex;flex-wrap:wrap;gap:8px}.wish label{position:relative;display:block}.wish input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.wish span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;color:var(--fg);font-weight:500;cursor:pointer}
+.wish input:checked+span{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}.wish input:focus-visible+span{outline:2px solid var(--accent)}
 </style>
 </head>
 <body>
@@ -74,7 +79,8 @@ footer{max-width:560px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font
     <label>Name *<input name="name" autocomplete="name" required maxlength="80"></label>
     <label>E-Mail *<input name="email" type="email" autocomplete="email" required maxlength="120"></label>
     <label>Telefon (für Rückfragen)<input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
-    <label>Anmerkung (optional)<textarea name="note" rows="2" maxlength="600" placeholder="z. B. Kinderstuhl, Allergien, Anlass"></textarea></label>
+    <div><span class="hint" style="display:block;margin-bottom:6px;font-weight:500">Besondere Wünsche (optional)</span><div class="wish"><label><input type="checkbox" name="tags" value="Kinderstuhl"><span>Kinderstuhl</span></label><label><input type="checkbox" name="tags" value="Geburtstag"><span>Geburtstag</span></label><label><input type="checkbox" name="tags" value="Allergie"><span>Allergie</span></label><label><input type="checkbox" name="tags" value="Rollstuhl"><span>Rollstuhl</span></label><label><input type="checkbox" name="tags" value="Hund"><span>Mit Hund</span></label></div></div>
+    <label>Anmerkung (optional)<textarea name="note" rows="2" maxlength="600" placeholder="z. B. welche Allergie, Anlass, Lieblingsplatz"></textarea></label>
     <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
     <label class="cb"><input type="checkbox" name="consent" required><span id="consentTxt">Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Reservierung gespeichert werden.</span></label>
     <p class="msg" id="note" hidden></p>
@@ -131,18 +137,24 @@ async function loadTimes(){const box=$('times');if(!st.date){box.innerHTML='<p c
   box.innerHTML='<div class="spin" role="status" aria-label="Lädt"></div>';ctl&&ctl.abort();ctl=new AbortController();
   try{const r=await fetch(`/api/public/slots?date=${st.date}&pers=${st.pers}`,{signal:ctl.signal}),j=await r.json();
     if(j.tooMany){box.innerHTML=`<p class="msg">Für ${st.pers} Personen reservieren Sie bitte telefonisch${I.phone?': <b>'+tel+'</b>':''}.</p>`;return}
-    const sl=j.slots||[];if(!sl.some(x=>x.ok)){box.innerHTML=`<p class="msg">${sl.length?'':(st.date===I.today?'Für heute sind keine Online-Reservierungen mehr möglich. ':'')}Am ${esc(fmtLong(st.date))} ist für ${st.pers} ${st.pers===1?'Person':'Personen'} leider nichts mehr frei. Bitte wählen Sie einen anderen Tag${I.phone?' oder rufen Sie uns an: '+tel:''}.</p>`;return}
+    const sl=j.slots||[];if(!sl.some(x=>x.ok)){box.innerHTML=`<p class="msg">${sl.length?'':(st.date===I.today?'Für heute sind keine Online-Reservierungen mehr möglich. ':'')}Am ${esc(fmtLong(st.date))} ist für ${st.pers} ${st.pers===1?'Person':'Personen'} leider nichts mehr frei.${I.phone?' Sie können uns auch anrufen: '+tel:''}</p><div id="alts"><div class="spin" role="status" aria-label="Suche freie Termine"></div></div>`;showAlts();return}
     const g=[['Mittag',x=>x.time<'15:00'],['Abend',x=>x.time>='15:00']].map(([n,f])=>[n,sl.filter(f)]).filter(([,a])=>a.length);
     box.innerHTML=g.map(([n,a])=>`${g.length>1?`<div class="grp">${n}</div>`:''}<div class="times">${a.map(x=>`<button type="button" class="chip" data-t="${x.time}"${x.ok?'':' disabled aria-label="'+x.time+', ausgebucht"'}>${x.time}</button>`).join('')}</div>`).join('')}
   catch(e){if(e.name!=='AbortError')box.innerHTML='<p class="msg err">Die freien Zeiten konnten nicht geladen werden. Bitte versuchen Sie es gleich nochmal.</p>'}}
-$('times').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;st.time=b.dataset.t;
+/* Ausweichtermine: die nächsten Tage mit freien Zeiten */
+async function showAlts(){const d0=st.date,p0=st.pers;try{const r=await fetch(`/api/public/next?date=${d0}&pers=${p0}`),j=await r.json(),el=$('alts');if(!el||st.date!==d0||st.pers!==p0)return;
+  el.innerHTML=(j.days||[]).length?`<div class="grp">Nächste freie Termine – einfach antippen</div><div class="alts">${j.days.map(d=>`<div class="alt"><b>${esc(fmtLong(d.date))}</b><div class="chips">${d.times.map(t=>`<button type="button" class="chip" data-ad="${d.date}" data-t="${t}">${t}</button>`).join('')}</div></div>`).join('')}</div>`:''}
+  catch(e){const el=$('alts');if(el)el.innerHTML=''}}
+$('times').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||b.disabled)return;
+  if(b.dataset.ad){st.date=b.dataset.ad;drawDays();$('dateIn').value=st.date}
+  st.time=b.dataset.t;
   $('sumT').textContent=`${st.time} Uhr · ${st.pers} ${st.pers===1?'Person':'Personen'}`;$('sumD').textContent=fmtLong(st.date);
   $('step1').hidden=true;$('step2').hidden=false;$('err').hidden=true;window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>$('step2').elements.name.focus(),250)});
 $('back').onclick=()=>{$('step2').hidden=true;$('step1').hidden=false;loadTimes()};
 
 /* Absenden */
 $('step2').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,fd=new FormData(f),E=$('err');
-  const v={name:String(fd.get('name')||'').trim(),email:String(fd.get('email')||'').trim(),phone:String(fd.get('phone')||'').trim(),note:String(fd.get('note')||'').trim(),website:fd.get('website')||'',consent:fd.get('consent')==='on',...st};
+  const v={name:String(fd.get('name')||'').trim(),email:String(fd.get('email')||'').trim(),phone:String(fd.get('phone')||'').trim(),note:String(fd.get('note')||'').trim(),website:fd.get('website')||'',consent:fd.get('consent')==='on',tags:fd.getAll('tags'),...st};
   const bad=!v.name?'name':!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)?'email':!v.consent?'consent':null;
   if(bad){E.textContent=bad==='name'?'Bitte geben Sie Ihren Namen ein.':bad==='email'?'Bitte geben Sie eine gültige E-Mail-Adresse ein.':'Bitte bestätigen Sie die Einwilligung.';E.hidden=false;f.elements[bad].focus();return}
   const go=$('go');go.disabled=true;go.textContent='Wird reserviert …';E.hidden=true;
