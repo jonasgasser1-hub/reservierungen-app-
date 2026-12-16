@@ -330,7 +330,7 @@ function seed(){
 }
 
 let SV=null;try{SV=JSON.parse($('state').textContent)}catch(e){}
-let S=SV&&SV.rooms?{rooms:SV.rooms,res:SV.res||[]}:seed(),SET=(SV&&SV.settings)||{dur:120,closedDays:[],onlineRooms:[],hours:{}},FB=(SV&&SV.fb)||[],SYNCV=(SV&&SV.ver)||0,BOOTID=(SV&&SV.boot)||'',MAILOK=!!(SV&&SV.mail),PUBURL=(SV&&SV.publicUrl)||'';
+let S=SV&&SV.rooms?{rooms:SV.rooms,res:SV.res||[]}:seed(),SET=(SV&&SV.settings)||{dur:120,closedDays:[],onlineRooms:[],hours:{}},FB=(SV&&SV.fb)||[],SYNCV=(SV&&SV.ver)||0,BOOTID=(SV&&SV.boot)||'',MAILOK=!!(SV&&SV.mail),PUBURL=(SV&&SV.publicUrl)||'',HOL=(SV&&SV.holidays)||[];
 let U={room:null,date:today(),time:nowSlot(),edit:false,sel:null,q:'',live:true};
 try{const u=JSON.parse(localStorage.getItem('resv-ui')||'null');if(u&&Date.now()-u.ts<20*60e3)Object.assign(U,{room:u.room,date:u.date,time:u.time,edit:u.edit,live:u.live!==false,view:u.view})}catch(e){}
 if(U.live){const d0=new Date();U.date=today();U.time=toT(d0.getHours()*60+d0.getMinutes())}
@@ -443,7 +443,7 @@ function renderGuests(){const box=$('vGuests');if(!box||box.hidden||typing(box))
 }
 /* Zeitleiste: jeder Tisch eine Zeile, Reservierungen als Balken */
 function renderTimeline(){const box=$('vTimeline');if(!box||box.hidden||typing(box))return;
-  const wd=new Date(U.date+'T12:00').getDay(),hrs=(SET.hours&&SET.hours[wd])||[],rs=S.res.filter(r=>r.date===U.date&&active(r));
+  const wd=HOL.includes(U.date)?6:new Date(U.date+'T12:00').getDay(),hrs=(SET.hours&&SET.hours[wd])||[],rs=S.res.filter(r=>r.date===U.date&&active(r));
   let h0=hrs.length?Math.min(...hrs.map(p=>toMin(p[0]))):660,h1=hrs.length?Math.max(...hrs.map(p=>toMin(p[1]))):1380;
   for(const r of rs){h0=Math.min(h0,toMin(r.time));h1=Math.max(h1,toMin(r.time)+ +r.dur)}
   h0=Math.floor(h0/60)*60;h1=Math.min(1440,Math.max(h0+240,Math.ceil(h1/60)*60));const span=h1-h0,pc=m=>((clamp(m,h0,h1)-h0)/span*100).toFixed(3)+'%';
@@ -789,7 +789,7 @@ async function push(){if(syncing){again=true;return}syncing=true;
     failN++;setSync(navigator.onLine===false?'off':'err');clearTimeout(timer);timer=setTimeout(push,Math.min(30000,2000*failN))}
   finally{syncing=false;if(again){again=false;push()}}}
 function applyChanges(d){if(!d)return;
-  if(d.full){const known=new Set(S.res.map(r=>r.id));S.rooms=d.rooms;S.res=d.res;SET=d.settings;FB=d.fb||[];MAILOK=!!d.mail;BOOTID=d.boot;SYNCV=d.ver;snapAll();renderSoft(true);return}
+  if(d.full){const known=new Set(S.res.map(r=>r.id));S.rooms=d.rooms;S.res=d.res;SET=d.settings;FB=d.fb||[];HOL=d.holidays||HOL;MAILOK=!!d.mail;BOOTID=d.boot;SYNCV=d.ver;snapAll();renderSoft(true);return}
   let ch=false,roomsCh=false;
   for(const r of d.res||[]){const i=S.res.findIndex(x=>x.id===r.id),cur=i>=0?S.res[i]:null;
     if(cur&&SNAP.get(r.id)!==JSON.stringify(cur))continue;

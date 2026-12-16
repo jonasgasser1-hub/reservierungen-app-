@@ -34,6 +34,19 @@ if (!process.env.TZ) process.env.TZ = 'Europe/Vienna';
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 const today = () => ymd(new Date());
+/* Österreichische gesetzliche Feiertage + Muttertag: gleiche Zeiten wie Samstag, auch wenn sie auf einen Sonntag fallen */
+function easterSunday(y) { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da, 12); }
+const holidayCache = new Map();
+function holidaysOf(y) {
+  if (holidayCache.has(y)) return holidayCache.get(y);
+  const e = easterSunday(y), off = n => ymd(new Date(e.getFullYear(), e.getMonth(), e.getDate() + n, 12));
+  const may1 = new Date(y, 4, 1, 12), muttertag = ymd(new Date(y, 4, 1 + ((7 - may1.getDay()) % 7) + 7, 12));
+  const set = new Set([`${y}-01-01`, `${y}-01-06`, off(1), `${y}-05-01`, off(39), off(50), off(60), `${y}-08-15`, `${y}-10-26`, `${y}-11-01`, `${y}-12-08`, `${y}-12-25`, `${y}-12-26`, muttertag]);
+  holidayCache.set(y, set); return set;
+}
+const isHoliday = date => holidaysOf(+String(date).slice(0, 4)).has(date);
+function hoursOn(date, s = DB.settings) { return (isHoliday(date) ? s.hours[6] : s.hours[new Date(date + 'T12:00').getDay()]) || []; }
+function holidayList() { const y = new Date().getFullYear(); return [y - 1, y, y + 1, y + 2].flatMap(v => [...holidaysOf(v)]).sort(); }
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
 const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
 const toT = m => pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60);
@@ -217,10 +230,10 @@ function pickTable(date, time, pers) {
 function slotsFor(date, pers) {
   const s = DB.settings, out = [];
   if (!isDate(date) || s.closedDays.includes(date)) return out;
-  const day = new Date(date + 'T12:00').getDay(), now = new Date();
+  const now = new Date();
   const limit = new Date(); limit.setDate(limit.getDate() + s.daysAhead);
   if (date < today() || date > ymd(limit)) return out;
-  for (const [a, b] of s.hours[day] || []) {
+  for (const [a, b] of hoursOn(date, s)) {
     const end = toMin(b) - s.lastSeating;
     for (let m = toMin(a); m <= end; m += s.slot) {
       const start = new Date(date + 'T' + toT(m) + ':00');
@@ -332,7 +345,7 @@ function serveStatic(res, rel) {
 const inject = (file, obj) => fs.readFileSync(path.join(WEB, file), 'utf8').replace('/*__DATA__*/null', JSON.stringify(obj).replace(/</g, '\\u003c'));
 
 function fullState() {
-  return { persistent: store.kind !== 'Datei' || !process.env.RENDER, boot: BOOT, ver: DB.ver, rooms: DB.rooms, settings: DB.settings, res: [...DB.res.values()].map(publicRes), fb: [...DB.fb.values()], mail: mailReady(), store: store.kind, publicUrl: PUBLIC_URL };
+  return { persistent: store.kind !== 'Datei' || !process.env.RENDER, boot: BOOT, ver: DB.ver, rooms: DB.rooms, settings: DB.settings, res: [...DB.res.values()].map(publicRes), fb: [...DB.fb.values()], mail: mailReady(), store: store.kind, publicUrl: PUBLIC_URL, holidays: holidayList() };
 }
 function changesSince(since, boot) {
   if (boot !== BOOT || !(since > 0)) return { full: true, ...fullState() };
@@ -347,7 +360,7 @@ function changesSince(since, boot) {
 }
 function publicInfo() {
   const s = DB.settings;
-  return { name: s.name, phone: s.phone, address: s.address, online: s.online, maxPers: s.maxPers, daysAhead: s.daysAhead, guestNote: s.guestNote, privacyUrl: s.privacyUrl, imprintUrl: s.imprintUrl, hours: s.hours, closedDays: s.closedDays, today: today() };
+  return { name: s.name, phone: s.phone, address: s.address, online: s.online, maxPers: s.maxPers, daysAhead: s.daysAhead, guestNote: s.guestNote, privacyUrl: s.privacyUrl, imprintUrl: s.imprintUrl, hours: s.hours, closedDays: s.closedDays, holidays: holidayList(), today: today() };
 }
 
 /* Einfache Seiten (Verwalten, Feedback, Login) im Langwies-Stil */
