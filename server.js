@@ -166,7 +166,7 @@ function cleanRooms(rooms) {
   return rooms.slice(0, 30).map(r => ({
     id: str(r.id, 30) || uid('r'), name: str(r.name, 60) || 'Raum', w: clamp(+r.w || 800, 200, 5000), h: clamp(+r.h || 500, 200, 5000),
     items: (Array.isArray(r.items) ? r.items : []).slice(0, 200).map(i => ({
-      id: str(i.id, 30) || uid('t'), kind: ['round', 'rect', 'fix'].includes(i.kind) ? i.kind : 'rect', name: str(i.name, 40) || '?',
+      id: str(i.id, 30) || uid('t'), kind: ['round', 'rect', 'fix', 'door', 'bench'].includes(i.kind) ? i.kind : 'rect', rot: clamp(Math.round(+i.rot || 0), 0, 3), name: str(i.name, 40) || '?',
       x: clamp(+i.x || 0, 0, 5000), y: clamp(+i.y || 0, 0, 5000), w: clamp(+i.w || 80, 10, 5000), h: clamp(+i.h || 80, 10, 5000), seats: clamp(Math.round(+i.seats || 0), 0, 60)
     }))
   }));
@@ -214,7 +214,7 @@ const publicRes = r => { const { mail, ...rest } = r; return { ...rest, mailed: 
 /* ---------- Verfügbarkeit & Tischzuteilung ---------- */
 function onlineTables() {
   const ids = DB.settings.onlineRooms;
-  return DB.rooms.filter(r => !ids.length || ids.includes(r.id)).flatMap(r => r.items.filter(i => i.kind !== 'fix').map(i => ({ ...i, room: r.id })));
+  return DB.rooms.filter(r => !ids.length || ids.includes(r.id)).flatMap(r => r.items.filter(i => i.kind === 'round' || i.kind === 'rect').map(i => ({ ...i, room: r.id })));
 }
 function tableFree(tid, date, t0, t1, skip) {
   for (const r of DB.res.values()) {
