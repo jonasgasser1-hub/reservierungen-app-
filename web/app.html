@@ -377,7 +377,7 @@ function seed(){
 }
 
 let SV=null;try{SV=JSON.parse($('state').textContent)}catch(e){}
-let S=SV&&SV.rooms?{rooms:SV.rooms,res:SV.res||[]}:seed(),SET=(SV&&SV.settings)||{dur:120,closedDays:[],onlineRooms:[],hours:{}},FB=(SV&&SV.fb)||[],SYNCV=(SV&&SV.ver)||0,BOOTID=(SV&&SV.boot)||'',MAILOK=!!(SV&&SV.mail),PUBURL=(SV&&SV.publicUrl)||'',HOL=(SV&&SV.holidays)||[],FBON=!!(SV&&SV.feedback);
+let S=SV&&SV.rooms?{rooms:SV.rooms,res:SV.res||[]}:seed(),SET=(SV&&SV.settings)||{dur:120,closedDays:[],onlineRooms:[],hours:{}},FB=(SV&&SV.fb)||[],SYNCV=(SV&&SV.ver)||0,BOOTID=(SV&&SV.boot)||'',MAILOK=!!(SV&&SV.mail),PUBURL=(SV&&SV.publicUrl)||'',HOL=(SV&&SV.holidays)||[],FBON=!!(SV&&SV.feedback),ONON=!!(SV&&SV.online),MAILON=!!(SV&&SV.mailOn);
 let U={room:null,date:today(),time:nowSlot(),edit:false,sel:null,q:'',live:true};
 try{const u=JSON.parse(localStorage.getItem('resv-ui')||'null');if(u&&Date.now()-u.ts<20*60e3)Object.assign(U,{room:u.room,date:u.date,time:u.time,edit:u.edit,live:u.live!==false,view:u.view})}catch(e){}
 if(U.live){const d0=new Date();U.date=today();U.time=toT(d0.getHours()*60+d0.getMinutes())}
@@ -639,7 +639,7 @@ function openRes(r0){
   <div class="ghist" id="ghist" aria-live="polite"></div>
   <div class="g3"><label>Personen<input name="pers" type="number" min="1" max="300" value="${esc(M.pers)}"></label><label>Datum<input name="date" type="date" value="${esc(M.date)}"></label><label>Uhrzeit<input name="time" type="time" step="900" value="${esc(M.time)}"></label></div>
   <div class="g3"><label>Gäste bleiben<select name="dur">${durs.sort((a,b)=>a-b).map(d=>`<option value="${d}"${d==M.dur?' selected':''}>${d%60?(d/60).toFixed(1).replace('.',','):d/60} Std.</option>`).join('')}</select></label><label>Telefon<input name="phone" type="tel" value="${esc(M.phone)}"></label><label>Status<select name="status">${Object.entries(STAT).map(([k,v])=>`<option value="${k}"${k===M.status?' selected':''}>${v}</option>`).join('')}</select></label></div>
-  <label>E-Mail (für Bestätigung, Erinnerung${FBON?' und Feedback':''})<input name="email" type="email" autocomplete="off" value="${esc(M.email||'')}"></label>
+  <label>E-Mail${MAILON?` (für Bestätigung, Erinnerung${FBON?' und Feedback':''})`:''}<input name="email" type="email" autocomplete="off" value="${esc(M.email||'')}"></label>
   ${MAILOK?`<label class="cb"><input type="checkbox" name="sendc"${(M.mailed||[]).includes('confirm')?'':' checked'}> Bestätigung per E-Mail senden${(M.mailed||[]).includes('confirm')?' <span class="hint">(wurde schon gesendet – ankreuzen für eine neue)</span>':''}</label>`:''}
   ${M.source==='online'?'<p class="hint">Online gebucht'+(M.created?' am '+esc(new Date(M.created).toLocaleString('de-AT',{dateStyle:'short',timeStyle:'short'})):'')+'.</p>':''}
   <p class="free" id="freeAt"></p>
@@ -1023,7 +1023,7 @@ function renderSettings(){const box=$('vSettings');if(!box)return;const s=SET,ur
   const allRooms=!s.onlineRooms||!s.onlineRooms.length;
   box.innerHTML=`<div class="ghead"><div><h1>Einstellungen</h1><p>Online-Buchung, Öffnungszeiten und E-Mails</p></div></div>
   <form id="setf" class="setf" novalidate>
-  <section class="sbox"><h2>Online-Reservierung</h2>
+  <section class="sbox"${ONON?'':' hidden'}><h2>Online-Reservierung</h2>
     ${chk('online',s.online,'Gäste können online reservieren')}
     <div class="linkrow"><input readonly value="${esc(url)}" aria-label="Buchungslink" id="blink"><button type="button" class="btn ghost" id="copyLink">Kopieren</button><a class="btn ghost" href="/buchen" target="_blank" rel="noopener">Öffnen</a></div>
     <p class="hint">Diesen Link kannst du auf eurer Website, bei Google oder Instagram einfügen.</p>
@@ -1046,10 +1046,10 @@ function renderSettings(){const box=$('vSettings');if(!box)return;const s=SET,ur
   </section>
   <section class="sbox"><h2>Betrieb & Kontakt</h2>
     <div class="g3"><label>Name<input name="name" value="${esc(s.name)}"></label><label>Telefon<input name="phone" type="tel" value="${esc(s.phone)}"></label><label>Adresse<input name="address" value="${esc(s.address)}"></label></div>
-    <div class="g3"><label>Antwort-Adresse für Gäste<input name="email" type="email" value="${esc(s.email)}" placeholder="info@…"></label><label>Neue Online-Reservierungen melden an<input name="notifyEmail" type="email" value="${esc(s.notifyEmail)}" placeholder="optional"></label><span></span></div>
+    <div class="g3"${ONON||MAILON?'':' hidden'}><label>Antwort-Adresse für Gäste<input name="email" type="email" value="${esc(s.email)}" placeholder="info@…"></label><label>Neue Online-Reservierungen melden an<input name="notifyEmail" type="email" value="${esc(s.notifyEmail)}" placeholder="optional"></label><span></span></div>
     <div class="g3"><label>Datenschutz-Link<input name="privacyUrl" type="url" value="${esc(s.privacyUrl)}" placeholder="https://…"></label><label>Impressum-Link<input name="imprintUrl" type="url" value="${esc(s.imprintUrl)}" placeholder="https://…"></label><span></span></div>
   </section>
-  <section class="sbox"><h2>E-Mails an Gäste</h2>
+  <section class="sbox"${MAILON?'':' hidden'}><h2>E-Mails an Gäste</h2>
     ${MAILOK?'<p class="vok">E-Mail-Versand ist eingerichtet.</p>':'<p class="warn">E-Mail-Versand ist noch nicht eingerichtet. Dafür auf Render beim Dienst die Werte RESEND_API_KEY und MAIL_FROM eintragen (kostenloses Konto bei resend.com, eigene Domain bestätigen). Bis dahin funktioniert alles andere ganz normal.</p>'}
     ${chk('mailConfirm',s.mailConfirm,'Bestätigung nach Online-Buchung (mit Link zum Stornieren)')}
     <div class="erow">${chk('mailReminder',s.mailReminder,'Erinnerung')}${sel('reminderHours',[[3,'3 Std.'],[6,'6 Std.'],[24,'24 Std.'],[48,'2 Tage']],s.reminderHours)}<span class="hint">vor dem Besuch</span></div>

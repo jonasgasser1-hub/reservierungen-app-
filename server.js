@@ -7,6 +7,8 @@
  * Umgebungsvariablen:
  *   DATABASE_URL     Postgres-Verbindung (auf Render automatisch aus der Datenbank)
  *   STAFF_PASSWORD   Passwort für das Team (Login der Team-App); "aus" = ohne Passwort, offen für alle
+ *   ONLINE           "an" = Online-Reservierung für Gäste einschalten (vorerst aus)
+ *   MAIL             "an" = E-Mails an Gäste einschalten (vorerst aus)
  *   FEEDBACK         "an" = Feedback-Funktion einschalten (vorerst aus)
  *   SESSION_SECRET   zufälliger langer Text zum Signieren der Anmeldung
  *   PUBLIC_URL       z. B. https://langwies-reservierungen.onrender.com (für Links in Mails)
@@ -23,6 +25,8 @@ const crypto = require('crypto');
 const PORT = process.env.PORT || 3000;
 const WEB = path.join(__dirname, 'web');
 const PASSWORD = process.env.STAFF_PASSWORD || 'langwies';
+const ONLINE = (process.env.ONLINE || '').trim().toLowerCase() === 'an';
+const MAIL_ON = (process.env.MAIL || '').trim().toLowerCase() === 'an';
 const FEEDBACK = (process.env.FEEDBACK || '').trim().toLowerCase() === 'an';
 const NO_LOGIN = ['aus', 'off', 'none', 'keins'].includes(PASSWORD.trim().toLowerCase());
 const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
@@ -272,7 +276,7 @@ function slotsFor(date, pers) {
 }
 
 /* ---------- E-Mail (Resend) ---------- */
-const mailReady = () => !!(RESEND_KEY && MAIL_FROM);
+const mailReady = () => !!(MAIL_ON && RESEND_KEY && MAIL_FROM);
 function mailLayout(title, body) {
   const s = DB.settings;
   return `<!doctype html><html><body style="margin:0;background:#FBF8F1;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1C1C1E">
@@ -371,7 +375,7 @@ function serveStatic(res, rel) {
 const inject = (file, obj) => fs.readFileSync(path.join(WEB, file), 'utf8').replace('/*__DATA__*/null', JSON.stringify(obj).replace(/</g, '\\u003c'));
 
 function fullState() {
-  return { persistent: store.kind !== 'Datei' || !process.env.RENDER, boot: BOOT, ver: DB.ver, rooms: DB.rooms, settings: DB.settings, res: [...DB.res.values()].map(publicRes), fb: [...DB.fb.values()], mail: mailReady(), store: store.kind, publicUrl: PUBLIC_URL, holidays: holidayList(), feedback: FEEDBACK };
+  return { persistent: store.kind !== 'Datei' || !process.env.RENDER, boot: BOOT, ver: DB.ver, rooms: DB.rooms, settings: DB.settings, res: [...DB.res.values()].map(publicRes), fb: [...DB.fb.values()], mail: mailReady(), store: store.kind, publicUrl: PUBLIC_URL, holidays: holidayList(), feedback: FEEDBACK, online: ONLINE, mailOn: MAIL_ON };
 }
 function changesSince(since, boot) {
   if (boot !== BOOT || !(since > 0)) return { full: true, ...fullState() };
@@ -440,6 +444,10 @@ async function handle(req, res) {
     if (p.startsWith('/icons/') || p === '/manifest.webmanifest') { if (serveStatic(res, p)) return; return send(res, 404, 'Nicht gefunden', 'text/plain'); }
 
     /* Gäste: Online-Buchung */
+    if (!ONLINE && (p === '/buchen' || p.startsWith('/api/public/') || /^\/b\//.test(p))) {
+      if (p.startsWith('/api/')) return json(res, 404, { error: 'Online-Reservierung ist derzeit nicht möglich.' });
+      return send(res, 404, page('Nicht verfügbar', `<div class="card"><h1>Online-Reservierung derzeit nicht möglich</h1><p>Bitte reservieren Sie telefonisch${DB.settings.phone ? ' unter ' + esc(DB.settings.phone) : ''}. Vielen Dank!</p></div>`));
+    }
     if (p === '/buchen' && M === 'GET') return send(res, 200, inject('buchen.html', publicInfo()));
     if (p === '/api/public/info') return json(res, 200, publicInfo());
     if (p === '/api/public/slots') {
