@@ -141,7 +141,19 @@ async function initStore() {
     await store.putDoc('rooms', DB.rooms); await store.putDoc('settings', DB.settings);
   }
   applyLangwiesHours();
+  importFromEnv();
   log(`Speicher: ${store.kind}, ${DB.res.size} Reservierungen, ${DB.fb.size} Bewertungen`);
+}
+/* Einmaliger Import über die Umgebungsvariable IMPORT_RES (JSON-Liste); schon vorhandene IDs werden übersprungen */
+function importFromEnv() {
+  const raw = (process.env.IMPORT_RES || '').trim(); if (!raw) return;
+  let list; try { list = JSON.parse(raw); } catch (e) { log('IMPORT_RES: kein gültiges JSON'); return; }
+  let n = 0;
+  for (const c of Array.isArray(list) ? list.slice(0, 200) : []) {
+    if (!c || !c.id || DB.res.has(String(c.id))) continue;
+    const r = cleanRes({ ...c, room: c.room || (DB.rooms[0] && DB.rooms[0].id) || '' }); setRes(r); n++;
+  }
+  log(`IMPORT_RES: ${n} Reservierung(en) übernommen`);
 }
 /* Öffnungszeiten wie auf langwies.at (Küche), nur solange noch die Standardzeiten eingetragen sind */
 function applyLangwiesHours() {
