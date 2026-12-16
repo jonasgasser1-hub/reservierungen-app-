@@ -77,7 +77,7 @@ label.cb input{width:20px;height:20px;accent-color:var(--accent);flex:none;margi
 .g{display:grid;grid-template-columns:56px minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .g .gchk{display:grid;place-items:center;border-right:1px solid var(--line);cursor:pointer}
 .gchk input{width:26px;height:26px;accent-color:var(--accent);cursor:pointer;margin:0}
-.gbody{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:66px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 12px;min-height:56px}
+.gbody{all:unset;box-sizing:border-box;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;display:grid;grid-template-columns:66px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 12px;min-height:56px}
 .gbody:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .gt{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
 .gi{display:grid;gap:2px}.gi b{font-size:16px}.gi span{font-size:13px;color:var(--muted)}.gi i{font-size:12px;color:var(--muted)}
@@ -179,6 +179,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 10
 .tck small{color:var(--muted);font-size:11px}
 .tck input:checked+span{border-color:var(--accent);background:var(--accent-soft)}
 .tck input:focus-visible+span{outline:2px solid var(--accent)}
+.gbody.lp{background:var(--accent-soft)}
 .tck.taken span{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--sunk) 6px 12px)}
 .warn{margin:0;padding:8px 12px;border-radius:var(--r);background:var(--warn-soft);color:var(--warn);font-size:13px}.warn:empty{display:none}
 .mf{display:flex;gap:8px;flex-wrap:wrap}.mf .sp{flex:1}
@@ -434,7 +435,7 @@ function renderGuests(){const box=$('vGuests');if(!box||box.hidden||typing(box))
   const row=(r,cls)=>{const rm=S.rooms.find(x=>x.id===r.room),tabs=r.tables.length?'Tisch '+r.tables.map(tName).join(', '):'ohne Tisch',lt=isToday&&r.status==='ok'&&toMin(r.time)<nm?' late':'';
     const side=r.status==='wait'?`<span class="gside"><button class="btn" data-seat="${esc(r.id)}">Platzieren</button></span>`:lt&&nm-toMin(r.time)>=15?`<span class="gside"><button class="btn danger" data-ns="${esc(r.id)}" title="Gast ist nicht gekommen">No-Show</button></span>`:'<span></span>';
     const chk=r.status==='wait'?`<span class="gchk" title="Position auf der Warteliste">${waiting.indexOf(r)+1}.</span>`:`<label class="gchk" title="Angekommen abhaken"><input type="checkbox" data-arr="${esc(r.id)}"${r.status==='da'?' checked':''}${r.status==='storno'||r.status==='noshow'?' disabled':''} aria-label="${esc(r.name)} ist angekommen"></label>`;
-    return`<li class="g ${cls}${lt}">${chk}<button class="gbody" data-r="${esc(r.id)}"><span class="gt">${esc(r.time)}</span><span class="gi"><b>${esc(r.name)}</b><span>${r.source==='online'?'<b class="src">Online</b> · ':r.source==='walkin'?'<b class="src walkin">Walk-in</b> · ':''}${esc(r.pers)} Pers. · ${r.status==='wait'?'wartet auf Tisch':esc(tabs)+' · '+esc(rm?rm.name:'–')}${r.phone?' · '+esc(r.phone):''}</span>${badges(r)}${r.note?`<i>${esc(r.note)}</i>`:''}</span><span class="gc">${cd(r)}</span></button>${side}</li>`};
+    return`<li class="g ${cls}${lt}">${chk}<button class="gbody" data-r="${esc(r.id)}" title="Tippen: bearbeiten · Doppelt tippen: angekommen · Gedrückt halten: Tisch ändern"><span class="gt">${esc(r.time)}</span><span class="gi"><b>${esc(r.name)}</b><span>${r.source==='online'?'<b class="src">Online</b> · ':r.source==='walkin'?'<b class="src walkin">Walk-in</b> · ':''}${esc(r.pers)} Pers. · ${r.status==='wait'?'wartet auf Tisch':esc(tabs)+' · '+esc(rm?rm.name:'–')}${r.phone?' · '+esc(r.phone):''}</span>${badges(r)}${r.note?`<i>${esc(r.note)}</i>`:''}</span><span class="gc">${cd(r)}</span></button>${side}</li>`};
   const sec=(t,a,cls)=>a.length?`<h2 class="gsec">${t}</h2><ol class="glist">${a.map(r=>row(r,cls)).join('')}</ol>`:'';
   box.innerHTML=`<div class="ghead"><div><h1>Gästeliste</h1><p>${esc(fmtDate(U.date))}${isToday?' · heute':''}</p></div><div class="gstats"><div class="gstat"><small>Erwartet</small><b>${gs(open)}</b></div><div class="gstat"><small>Angekommen</small><b>${gs(here)}</b></div>${waiting.length?`<div class="gstat"><small>Warteliste</small><b>${waiting.length}</b></div>`:''}<button class="btn ghost" data-voice><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/></svg>Sprache</button><button class="btn ghost" data-print>Drucken</button><button class="btn ghost" data-walk>Walk-in</button><button class="btn" id="newRes2">+ Reservierung</button></div></div>`
     +noteField()
@@ -480,7 +481,51 @@ $('vGuests').addEventListener('click',e=>{if(e.target.closest('#newRes2'))return
   if(e.target.closest('[data-walk]'))return openWalkin();if(e.target.closest('[data-print]'))return window.print();
   const ns=e.target.closest('[data-ns]');if(ns){const r=S.res.find(x=>x.id===ns.dataset.ns);if(r)setStatus(r,'noshow',`${r.name} als No-Show markiert – Tisch ist wieder frei`);return}
   const se=e.target.closest('[data-seat]');if(se){const r=S.res.find(x=>x.id===se.dataset.seat);if(r)seatWaiting(r);return}
-  const b=e.target.closest('[data-r]');if(!b)return;const r=S.res.find(x=>x.id===b.dataset.r);if(r)openRes(r)});
+  const b=e.target.closest('[data-r]');if(!b)return;const id=b.dataset.r;
+  /* Doppeltippen: abhaken (angekommen), einfaches Tippen: bearbeiten */
+  if(TAP&&TAP.id===id){clearTimeout(TAP.t);TAP=null;const r=S.res.find(x=>x.id===id);if(!r)return;
+    if(r.status==='ok')return setStatus(r,'da',`${r.name} ist angekommen`);
+    if(r.status==='da')return setStatus(r,'ok',`${r.name} wieder als erwartet markiert`);
+    return toast(r.status==='wait'?'Gäste auf der Warteliste bitte über „Platzieren“ an einen Tisch setzen.':'Diese Reservierung ist nicht aktiv.')}
+  if(TAP)clearTimeout(TAP.t);TAP={id,t:setTimeout(()=>{TAP=null;const r=S.res.find(x=>x.id===id);if(r)openRes(r)},260)}});
+let TAP=null;
+/* Gästeliste: Reservierung gedrückt halten -> Tisch ändern */
+let LP=null,lpDone=0;
+function lpClear(){if(LP){clearTimeout(LP.t);if(LP.el)LP.el.classList.remove('lp');LP=null}}
+$('vGuests').addEventListener('pointerdown',e=>{const b=e.target.closest('.gbody[data-r]');if(!b||e.button>0)return;lpClear();
+  b.classList.add('lp');LP={el:b,x:e.clientX,y:e.clientY,t:setTimeout(()=>{const id=b.dataset.r;lpClear();lpDone=Date.now();if(TAP){clearTimeout(TAP.t);TAP=null}if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}openTableSwap(id)},500)}});
+$('vGuests').addEventListener('pointermove',e=>{if(LP&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10)lpClear()});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('vGuests').addEventListener(ev,lpClear));
+$('vGuests').addEventListener('contextmenu',e=>{const b=e.target.closest('.gbody[data-r]');if(!b)return;e.preventDefault();lpClear();
+  if(Date.now()-lpDone>800){lpDone=Date.now();openTableSwap(b.dataset.r)}});
+$('vGuests').addEventListener('click',e=>{if(Date.now()-lpDone<800&&e.target.closest('.gbody')){e.stopImmediatePropagation();e.preventDefault()}},true);
+let TS=null;
+function openTableSwap(id){const r=S.res.find(x=>x.id===id);if(!r)return;
+  if(r.status==='wait')return toast('Gäste auf der Warteliste bitte über „Platzieren“ an einen Tisch setzen.');
+  if(r.status==='storno'||r.status==='noshow')return toast('Diese Reservierung ist nicht aktiv.');
+  if(!S.rooms.length)return toast('Noch keine Tische angelegt.');
+  TS={id,room:S.rooms.some(x=>x.id===r.room)?r.room:S.rooms[0].id,tables:[...r.tables]};drawTableSwap()}
+function drawTableSwap(){const r=S.res.find(x=>x.id===TS.id);if(!r){TS=null;return closeModal()}
+  const t0=toMin(r.time),t1=t0+ +r.dur,rm=S.rooms.find(x=>x.id===TS.room),ts=rm?rm.items.filter(i=>i.kind!=='fix'):[];
+  const who=tid=>S.res.find(x=>x.id!==r.id&&active(x)&&x.date===r.date&&x.tables.includes(tid)&&toMin(x.time)<t1&&t0<toMin(x.time)+ +x.dur);
+  const seats=TS.tables.reduce((a,id)=>a+(+(item(id)||{}).seats||0),0),w=[];
+  for(const id of TS.tables){const c=who(id);if(c)w.push(`Tisch ${tName(id)} ist ${c.time}–${toT(toMin(c.time)+ +c.dur)} schon von ${c.name} belegt.`)}
+  if(TS.tables.length&&seats<r.pers)w.push(`Nur ${seats} Plätze für ${r.pers} Personen.`);
+  $('modal').innerHTML=`<div class="card" id="tsw"><div class="mh"><h2>Tisch ändern</h2><button type="button" class="ib" data-x aria-label="Schließen">×</button></div>
+  <p class="hint" style="margin:0 0 10px"><b>${esc(r.name)}</b> · ${esc(r.time)}–${toT(t1)} · ${esc(r.pers)} Pers. · bisher ${r.tables.length?'Tisch '+esc(r.tables.map(tName).join(' + ')):'ohne Tisch'}</p>
+  ${S.rooms.length>1?`<label>Raum<select id="tsRoom">${S.rooms.map(x=>`<option value="${esc(x.id)}"${x.id===TS.room?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}
+  <fieldset><legend>Tische (mehrere möglich)</legend><div class="tgrid">${ts.length?ts.map(t=>{const c=who(t.id);return`<label class="tck${c?' taken':''}"><input type="checkbox" data-ts="${esc(t.id)}"${TS.tables.includes(t.id)?' checked':''}><span><b>${esc(t.name)}</b><small>${t.seats} Pl.${c?' · '+esc(c.name):''}</small></span></label>`}).join(''):'<p class="hint">In diesem Raum gibt es noch keine Tische.</p>'}</div></fieldset>
+  <p class="warn" id="tsWarn" aria-live="polite"${w.length?'':' hidden'}>${w.map(esc).join('<br>')}</p>
+  <div class="mf"><button type="button" class="btn ghost" data-x>Abbrechen</button><span class="sp"></span><button type="button" class="btn" id="tsSave"${TS.tables.length?'':' disabled'}>Tisch übernehmen</button></div></div>`;
+  $('modal').hidden=false}
+$('modal').addEventListener('change',e=>{if(!TS||M)return;
+  if(e.target.id==='tsRoom'){TS.room=e.target.value;TS.tables=[];return drawTableSwap()}
+  const tid=e.target.dataset&&e.target.dataset.ts;if(!tid)return;
+  TS.tables=e.target.checked?[...TS.tables.filter(x=>x!==tid),tid]:TS.tables.filter(x=>x!==tid);drawTableSwap()});
+$('modal').addEventListener('click',e=>{if(!TS||M)return;if(e.target.id==='modal'||e.target.closest('[data-x]')){TS=null;return}
+  if(e.target.id!=='tsSave'||!TS.tables.length)return;const r=S.res.find(x=>x.id===TS.id);if(!r){TS=null;return closeModal()}
+  const old={room:r.room,tables:[...r.tables]};r.room=TS.room;r.tables=[...TS.tables];TS=null;closeModal();save();renderAll();
+  toast(`${r.name}: jetzt Tisch ${r.tables.map(tName).join(' + ')}`,()=>{const x=S.res.find(y=>y.id===r.id);if(x){x.room=old.room;x.tables=old.tables;save();renderAll()}})});
 function seatWaiting(r){const t=toT(nowMin()),o=suggest(today(),t,r.dur,r.pers,U.room,r.id)[0];
   if(!o)return toast(`Gerade ist kein Tisch für ${r.pers} Personen frei.`);
   openRes({...r,status:'da',time:t,date:today(),room:o.room,tables:o.tables})}
@@ -535,7 +580,7 @@ function warn(){const w=[];if(M.status!=='storno'){for(const id of M.tables){con
   $('warn').textContent=w.join(' ');
   const end=toMin(M.time)+ +M.dur;$('freeAt').innerHTML=M.status==='storno'?'Storniert – Tische sind frei.':`${M.tables.length?'Tisch'+(M.tables.length>1?'e':'')+' belegt':'Belegt'} <b>${esc(M.time)}–${toT(end)}</b>${end>=1440?' (nach Mitternacht)':''}, danach wieder frei und neu buchbar.`}
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
-function closeModal(){W=null;PROF=null;if(VO){stopMic();VO=null}if(AB){AB.abort();AB=null}IMP=null;$('modal').hidden=true;$('modal').innerHTML='';M=null}
+function closeModal(){TS=null;W=null;PROF=null;if(VO){stopMic();VO=null}if(AB){AB.abort();AB=null}IMP=null;$('modal').hidden=true;$('modal').innerHTML='';M=null}
 $('modal').addEventListener('input',e=>{if(!M)return;const n=e.target.name;readForm();if(['room','date','time','dur','status'].includes(n))drawTables();if(['name','phone','email'].includes(n))profile();warn()});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.closest('[data-x]'))return closeModal();
   if(e.target.id==='mDel'&&arm(e.target,'Wirklich löschen?')){const old=S.res.find(r=>r.id===M.id);S.res=S.res.filter(r=>r.id!==M.id);closeModal();save();renderAll();
