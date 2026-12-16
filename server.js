@@ -7,6 +7,7 @@
  * Umgebungsvariablen:
  *   DATABASE_URL     Postgres-Verbindung (auf Render automatisch aus der Datenbank)
  *   STAFF_PASSWORD   Passwort für das Team (Login der Team-App); "aus" = ohne Passwort, offen für alle
+ *   FEEDBACK         "an" = Feedback-Funktion einschalten (vorerst aus)
  *   SESSION_SECRET   zufälliger langer Text zum Signieren der Anmeldung
  *   PUBLIC_URL       z. B. https://langwies-reservierungen.onrender.com (für Links in Mails)
  *   RESEND_API_KEY   optional: API-Schlüssel von resend.com für E-Mails
@@ -22,6 +23,7 @@ const crypto = require('crypto');
 const PORT = process.env.PORT || 3000;
 const WEB = path.join(__dirname, 'web');
 const PASSWORD = process.env.STAFF_PASSWORD || 'langwies';
+const FEEDBACK = (process.env.FEEDBACK || '').trim().toLowerCase() === 'an';
 const NO_LOGIN = ['aus', 'off', 'none', 'keins'].includes(PASSWORD.trim().toLowerCase());
 const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 const PUBLIC_URL = (process.env.PUBLIC_URL || '').replace(/\/$/, '');
@@ -306,7 +308,7 @@ async function scheduler() {
     if (!r.email || !active(r)) continue;
     const start = new Date(r.date + 'T' + r.time + ':00').getTime(), end = start + r.dur * 60000;
     if (s.mailReminder && !r.mail.reminder && start > now && start - now <= s.reminderHours * 3600000 && start - (r.created || 0) > 6 * 3600000) await mailReminder(r);
-    if (s.mailFeedback && !r.mail.feedback && now >= end + s.feedbackDelayMin * 60000 && now - end < 3 * 86400000 && ![...DB.fb.values()].some(f => f.resId === r.id)) await mailFeedback(r);
+    if (FEEDBACK && s.mailFeedback && !r.mail.feedback && now >= end + s.feedbackDelayMin * 60000 && now - end < 3 * 86400000 && ![...DB.fb.values()].some(f => f.resId === r.id)) await mailFeedback(r);
   }
 }
 
@@ -345,7 +347,7 @@ function serveStatic(res, rel) {
 const inject = (file, obj) => fs.readFileSync(path.join(WEB, file), 'utf8').replace('/*__DATA__*/null', JSON.stringify(obj).replace(/</g, '\\u003c'));
 
 function fullState() {
-  return { persistent: store.kind !== 'Datei' || !process.env.RENDER, boot: BOOT, ver: DB.ver, rooms: DB.rooms, settings: DB.settings, res: [...DB.res.values()].map(publicRes), fb: [...DB.fb.values()], mail: mailReady(), store: store.kind, publicUrl: PUBLIC_URL, holidays: holidayList() };
+  return { persistent: store.kind !== 'Datei' || !process.env.RENDER, boot: BOOT, ver: DB.ver, rooms: DB.rooms, settings: DB.settings, res: [...DB.res.values()].map(publicRes), fb: [...DB.fb.values()], mail: mailReady(), store: store.kind, publicUrl: PUBLIC_URL, holidays: holidayList(), feedback: FEEDBACK };
 }
 function changesSince(since, boot) {
   if (boot !== BOOT || !(since > 0)) return { full: true, ...fullState() };
@@ -461,6 +463,7 @@ async function handle(req, res) {
       return send(res, 200, managePage(r, url.searchParams.get('storniert') ? 'Ihre Reservierung wurde storniert. Danke, dass Sie Bescheid gegeben haben.' : ''));
     }
     if ((m = p.match(/^\/f\/([\w-]{10,40})$/))) {
+      if (!FEEDBACK) return send(res, 404, page('Nicht verfügbar', '<div class="card"><h1>Nicht verfügbar</h1><p>Diese Seite gibt es derzeit nicht.</p></div>'));
       const r = byToken(m[1]); if (!r) return send(res, 404, page('Nicht gefunden', '<div class="card"><h1>Link ungültig</h1></div>'));
       const exists = [...DB.fb.values()].some(f => f.resId === r.id);
       if (M === 'POST' && !exists) {

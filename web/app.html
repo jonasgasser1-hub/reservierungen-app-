@@ -229,7 +229,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 10
 <div id="shell">
 <header class="top"><div class="wrap toprow">
   <div class="brand"><img class="logo" src="/icons/icon-180.png" alt="" width="30" height="30"><b>Langwies</b><span>Reservierungen</span></div>
-  <nav class="views" id="views" aria-label="Ansicht"><a href="#plan" data-v="plan">Tischplan</a><a href="#zeitleiste" data-v="zeitleiste">Zeitleiste</a><a href="#gaeste" data-v="gaeste">Gästeliste</a><a href="#feedback" data-v="feedback">Feedback</a><a href="#einstellungen" data-v="einstellungen">Einstellungen</a></nav>
+  <nav class="views" id="views" aria-label="Ansicht"><a href="#plan" data-v="plan">Tischplan</a><a href="#zeitleiste" data-v="zeitleiste">Zeitleiste</a><a href="#gaeste" data-v="gaeste">Gästeliste</a><a href="#feedback" data-v="feedback" id="navFb">Feedback</a><a href="#einstellungen" data-v="einstellungen">Einstellungen</a></nav>
   <span class="clock" id="clock" title="Aktuelle Uhrzeit"></span>
   <div class="when">
     <button class="ib" id="dPrev" aria-label="Vorheriger Tag">‹</button>
@@ -330,7 +330,7 @@ function seed(){
 }
 
 let SV=null;try{SV=JSON.parse($('state').textContent)}catch(e){}
-let S=SV&&SV.rooms?{rooms:SV.rooms,res:SV.res||[]}:seed(),SET=(SV&&SV.settings)||{dur:120,closedDays:[],onlineRooms:[],hours:{}},FB=(SV&&SV.fb)||[],SYNCV=(SV&&SV.ver)||0,BOOTID=(SV&&SV.boot)||'',MAILOK=!!(SV&&SV.mail),PUBURL=(SV&&SV.publicUrl)||'',HOL=(SV&&SV.holidays)||[];
+let S=SV&&SV.rooms?{rooms:SV.rooms,res:SV.res||[]}:seed(),SET=(SV&&SV.settings)||{dur:120,closedDays:[],onlineRooms:[],hours:{}},FB=(SV&&SV.fb)||[],SYNCV=(SV&&SV.ver)||0,BOOTID=(SV&&SV.boot)||'',MAILOK=!!(SV&&SV.mail),PUBURL=(SV&&SV.publicUrl)||'',HOL=(SV&&SV.holidays)||[],FBON=!!(SV&&SV.feedback);
 let U={room:null,date:today(),time:nowSlot(),edit:false,sel:null,q:'',live:true};
 try{const u=JSON.parse(localStorage.getItem('resv-ui')||'null');if(u&&Date.now()-u.ts<20*60e3)Object.assign(U,{room:u.room,date:u.date,time:u.time,edit:u.edit,live:u.live!==false,view:u.view})}catch(e){}
 if(U.live){const d0=new Date();U.date=today();U.time=toT(d0.getHours()*60+d0.getMinutes())}
@@ -466,8 +466,9 @@ $('vTimeline').addEventListener('click',e=>{if(e.target.closest('[data-walk]'))r
   const spans=[...$('vTimeline').querySelectorAll('.tlh span')],h0=toMin(spans[0].textContent),h1=h0+spans.length*60;
   const m=clamp(Math.floor((h0+(e.clientX-box.left)/box.width*(h1-h0))/15)*15,0,1425);
   openRes({room:tr.dataset.room,tables:[tr.dataset.tt],time:toT(m),date:U.date})});
+if(!FBON){const a=document.getElementById('navFb');if(a)a.remove()}
 const VIEWS={plan:'vPlan',zeitleiste:'vTimeline',gaeste:'vGuests',feedback:'vFeedback',einstellungen:'vSettings'};
-function setView(v){U.view=VIEWS[v]?v:'plan';for(const[k,id]of Object.entries(VIEWS))$(id).hidden=k!==U.view;
+function setView(v){U.view=VIEWS[v]&&(FBON||v!=='feedback')?v:'plan';for(const[k,id]of Object.entries(VIEWS))$(id).hidden=k!==U.view;
   document.querySelectorAll('#views a').forEach(a=>{if(a.dataset.v===U.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   persistUI();if(U.view==='gaeste')renderGuests();else if(U.view==='zeitleiste'){delete $('vTimeline').dataset.scrolled;renderTimeline()}else if(U.view==='feedback')renderFeedback();else if(U.view==='einstellungen')renderSettings();else renderPlan()}
 window.addEventListener('hashchange',()=>setView(location.hash.slice(1)));
@@ -498,7 +499,7 @@ function openRes(r0){
   <div class="ghist" id="ghist" aria-live="polite"></div>
   <div class="g3"><label>Personen<input name="pers" type="number" min="1" max="300" value="${esc(M.pers)}"></label><label>Datum<input name="date" type="date" value="${esc(M.date)}"></label><label>Uhrzeit<input name="time" type="time" step="900" value="${esc(M.time)}"></label></div>
   <div class="g3"><label>Gäste bleiben<select name="dur">${durs.sort((a,b)=>a-b).map(d=>`<option value="${d}"${d==M.dur?' selected':''}>${d%60?(d/60).toFixed(1).replace('.',','):d/60} Std.</option>`).join('')}</select></label><label>Telefon<input name="phone" type="tel" value="${esc(M.phone)}"></label><label>Status<select name="status">${Object.entries(STAT).map(([k,v])=>`<option value="${k}"${k===M.status?' selected':''}>${v}</option>`).join('')}</select></label></div>
-  <label>E-Mail (für Bestätigung, Erinnerung und Feedback)<input name="email" type="email" autocomplete="off" value="${esc(M.email||'')}"></label>
+  <label>E-Mail (für Bestätigung, Erinnerung${FBON?' und Feedback':''})<input name="email" type="email" autocomplete="off" value="${esc(M.email||'')}"></label>
   ${MAILOK?`<label class="cb"><input type="checkbox" name="sendc"${(M.mailed||[]).includes('confirm')?'':' checked'}> Bestätigung per E-Mail senden${(M.mailed||[]).includes('confirm')?' <span class="hint">(wurde schon gesendet – ankreuzen für eine neue)</span>':''}</label>`:''}
   ${M.source==='online'?'<p class="hint">Online gebucht'+(M.created?' am '+esc(new Date(M.created).toLocaleString('de-AT',{dateStyle:'short',timeStyle:'short'})):'')+'.</p>':''}
   <p class="free" id="freeAt"></p>
@@ -858,7 +859,7 @@ function renderSettings(){const box=$('vSettings');if(!box)return;const s=SET,ur
     ${MAILOK?'<p class="vok">E-Mail-Versand ist eingerichtet.</p>':'<p class="warn">E-Mail-Versand ist noch nicht eingerichtet. Dafür auf Render beim Dienst die Werte RESEND_API_KEY und MAIL_FROM eintragen (kostenloses Konto bei resend.com, eigene Domain bestätigen). Bis dahin funktioniert alles andere ganz normal.</p>'}
     ${chk('mailConfirm',s.mailConfirm,'Bestätigung nach Online-Buchung (mit Link zum Stornieren)')}
     <div class="erow">${chk('mailReminder',s.mailReminder,'Erinnerung')}${sel('reminderHours',[[3,'3 Std.'],[6,'6 Std.'],[24,'24 Std.'],[48,'2 Tage']],s.reminderHours)}<span class="hint">vor dem Besuch</span></div>
-    <div class="erow">${chk('mailFeedback',s.mailFeedback,'Feedback-Anfrage')}${sel('feedbackDelayMin',[[30,'30 Min.'],[60,'1 Std.'],[180,'3 Std.'],[720,'12 Std.'],[1440,'1 Tag']],s.feedbackDelayMin)}<span class="hint">nach dem Besuch</span></div>
+    <div class="erow"${FBON?'':' hidden'}>${chk('mailFeedback',s.mailFeedback,'Feedback-Anfrage')}${sel('feedbackDelayMin',[[30,'30 Min.'],[60,'1 Std.'],[180,'3 Std.'],[720,'12 Std.'],[1440,'1 Tag']],s.feedbackDelayMin)}<span class="hint">nach dem Besuch</span></div>
     ${MAILOK?'<p><button type="button" class="btn ghost" id="testMail">Test-E-Mail senden</button> <span class="hint" id="tmOut"></span></p>':''}
   </section>
   <p class="warn" id="setWarn"></p>
