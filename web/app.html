@@ -184,6 +184,9 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 10
 .tck input:focus-visible+span{outline:2px solid var(--accent)}
 .btn.svc-on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .svcbar{margin:10px 0 0;padding:9px 12px;border-radius:var(--r);background:var(--accent-soft);font-size:13.5px}
+.chprev{display:grid;gap:8px}.chprev svg{width:100%;max-height:260px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);touch-action:none}
+.chprev .ch{fill:var(--sunk);stroke:var(--tbs);stroke-width:2;cursor:grab}.chprev .ch.chsel{fill:var(--accent);stroke:var(--accent)}.chprev .ch.chgone{opacity:.35;stroke-dasharray:4 3}
+.chprev .tb .top{fill:var(--surface);stroke:var(--tbs);stroke-width:2}.chprev .tb text{font-size:22px;text-anchor:middle;fill:var(--fg)}
 .gbody.lp{background:var(--accent-soft)}
 .tck.taken span{background:repeating-linear-gradient(135deg,transparent 0 6px,var(--sunk) 6px 12px)}
 .warn{margin:0;padding:8px 12px;border-radius:var(--r);background:var(--warn-soft);color:var(--warn);font-size:13px}.warn:empty{display:none}
@@ -352,20 +355,20 @@ function nextRes(tid,t){return S.res.filter(r=>active(r)&&r.date===U.date&&r.tab
 const fmtDate=d=>new Date(d+'T12:00').toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});
 const tr=(s,w,f)=>{const n=Math.max(2,Math.floor((w-8)/(FS*f)));s=String(s);return s.length>n?s.slice(0,n-1)+'…':s};
 
-/* Sessel: automatisch nach Plätzen oder von Hand je Seite; Sessel auf einer Sitzbank fallen weg */
+/* Sessel: automatisch nach Plätzen oder frei platziert (Seite + Position); Sessel auf einer Sitzbank fallen weg */
 function autoChairs(it){const s=+it.seats||0;if(it.kind==='round')return{n:s};const a=Math.ceil(s/2),b=s-a;return it.w>=it.h?{t:a,b,l:0,r:0}:{l:a,r:b,t:0,b:0}}
-function chairCfg(it){return it.chairs||autoChairs(it)}
+const even=(n,s)=>[...Array(n)].map((_,i)=>s==='c'?{s:'c',a:Math.round(i/n*360)}:{s,p:+((i+.5)/n).toFixed(3)});
+function chairList(it){const c=it.chairs||autoChairs(it);if(Array.isArray(c.list))return c.list;
+  return it.kind==='round'?even(+c.n||0,'c'):['t','r','b','l'].flatMap(k=>even(+c[k]||0,k))}
+function chairXY(it,ch){if(ch.s==='c'){const R=Math.min(it.w,it.h)/2+16,a=ch.a*Math.PI/180;return[it.w/2+Math.sin(a)*R,it.h/2-Math.cos(a)*R]}
+  return ch.s==='t'?[ch.p*it.w,-11]:ch.s==='b'?[ch.p*it.w,it.h+11]:ch.s==='l'?[-11,ch.p*it.h]:[it.w+11,ch.p*it.h]}
+function chairShape(it,ch,extra=''){const[x,y]=chairXY(it,ch);if(ch.s==='c')return`<circle class="ch" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11"${extra}/>`;
+  const hz=ch.s==='t'||ch.s==='b',w=hz?32:12,h=hz?12:32;return`<rect class="ch" x="${(x-w/2).toFixed(1)}" y="${(y-h/2).toFixed(1)}" width="${w}" height="${h}" rx="5"${extra}/>`}
 function benchHit(it,rm,cx,cy){if(!rm)return false;for(const b of rm.items)if(b.kind==='bench'){const x=it.x+cx,y=it.y+cy;if(x>b.x-12&&x<b.x+b.w+12&&y>b.y-12&&y<b.y+b.h+12)return true}return false}
-function chairs(it,rm=room()){
-  const o=[],c=chairCfg(it);
-  if(it.kind==='round'){const s=+c.n||0,R=Math.min(it.w,it.h)/2,cx=it.w/2,cy=it.h/2;
-    for(let i=0;i<s;i++){const a=i/s*Math.PI*2-Math.PI/2,x=cx+Math.cos(a)*(R+16),y=cy+Math.sin(a)*(R+16);if(!benchHit(it,rm,x,y))o.push(`<circle class="ch" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11"/>`)}}
-  else{const side=(n,k)=>{const L=k==='t'||k==='b'?it.w:it.h;for(let i=0;i<n;i++){const p=L*(i+.5)/n;
-      const [x,y,w,h]=k==='t'?[p-16,-17,32,12]:k==='b'?[p-16,it.h+5,32,12]:k==='l'?[-17,p-16,12,32]:[it.w+5,p-16,12,32];
-      if(!benchHit(it,rm,x+w/2,y+h/2))o.push(`<rect class="ch" x="${x}" y="${y}" width="${w}" height="${h}" rx="5"/>`)}};
-    for(const k of ['t','r','b','l'])side(+c[k]||0,k)}
-  return o.join('');
-}
+function chairs(it,rm=room()){return chairList(it).filter(ch=>{const[x,y]=chairXY(it,ch);return!benchHit(it,rm,x,y)}).map(ch=>chairShape(it,ch)).join('')}
+function rotChairs(it,cw){const L=chairList(it);if(!it.chairs&&it.kind!=='round')return;
+  const m=cw?{t:['r',p=>p],r:['b',p=>1-p],b:['l',p=>p],l:['t',p=>1-p]}:{t:['l',p=>1-p],l:['b',p=>p],b:['r',p=>1-p],r:['t',p=>p]};
+  it.chairs={list:L.map(ch=>ch.s==='c'?{s:'c',a:(ch.a+(cw?90:270))%360}:{s:m[ch.s][0],p:+m[ch.s][1](ch.p).toFixed(3)})}}
 function itemSvg(it){
   const sel=U.edit&&U.sel===it.id?' sel':'',tf=`transform="translate(${it.x} ${it.y})" data-id="${esc(it.id)}" tabindex="0"`;
   if(it.kind==='door'){const w=it.w,h=it.h,s=Math.min(w,h);return`<g class="door${sel}" ${tf} role="button" aria-label="${esc(it.name)}"><rect class="hit" width="${w}" height="${h}"/><g transform="rotate(${(it.rot||0)*90} ${w/2} ${h/2})"><line class="wall" x1="0" y1="0" x2="${s}" y2="0"/><path class="swing" d="M0 0 L0 ${s} A${s} ${s} 0 0 0 ${s} 0"/><line class="leaf" x1="0" y1="0" x2="0" y2="${s}"/></g></g>`}
@@ -423,10 +426,15 @@ function renderList(){
     const tabs=r.tables.length?'Tisch '+r.tables.map(tName).join(', '):'ohne Tisch';
     return`<li class="${r.status}${now?' now':''}${r.room!==U.room?' other':''}"><button data-r="${esc(r.id)}"><span class="rt">${esc(r.time)}<small>${q?esc(new Date(r.date+'T12:00').toLocaleDateString('de-AT')):'bis '+end}</small></span><span class="rb"><b>${esc(r.name)}</b><span class="rm">${r.source==='online'?'<b class="src">Online</b> · ':r.source==='walkin'?'<b class="src walkin">Walk-in</b> · ':''}${esc(r.pers)} Pers. · ${esc(tabs)} · ${esc(rm?rm.name:'–')}${r.phone?' · <span style="white-space:nowrap">'+esc(r.phone)+'</span>':''}</span>${badges(r)}${r.note?`<span class="rn">${esc(r.note)}</span>`:''}</span><span class="st">${STAT[r.status]||''}</span></button></li>`}).join('');
 }
-function chairEditor(it){const man=!!it.chairs,c=chairCfg(it),nm={t:'oben',r:'rechts',b:'unten',l:'links'};
-  return`<div class="erow"><span class="lab">Sessel</span><label class="hint" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="iChAuto"${man?'':' checked'}>automatisch nach Plätzen</label></div>
-  ${man?`<div class="g4">${it.kind==='round'?`<label>Anzahl<input id="iChn" type="number" min="0" max="30" value="${c.n||0}"></label>`:['t','r','b','l'].map(k=>`<label>${nm[k]}<input id="iCh${k}" type="number" min="0" max="30" value="${c[k]||0}"></label>`).join('')}</div>`:''}
-  <p class="hint" style="margin:4px 0 0">Sessel an einer Sitzbank werden automatisch weggelassen. Für Reservierungen zählt die Zahl bei „Plätze“.</p>`}
+function chairEditor(it){if(U.chFor!==it.id){U.chFor=it.id;U.chSel=null}const man=!!it.chairs,L=chairList(it),rm=room(),nm={t:'oben',r:'rechts',b:'unten',l:'links'},pad=50;
+  const cnt=k=>L.filter(c=>c.s===k).length,sel=U.chSel!=null&&U.chSel<L.length?U.chSel:null;
+  const shape=it.kind==='round'?`<ellipse class="top" cx="${it.w/2}" cy="${it.h/2}" rx="${it.w/2}" ry="${it.h/2}"/>`:`<rect class="top" width="${it.w}" height="${it.h}" rx="6"/>`;
+  const chs=L.map((ch,i)=>{const[x,y]=chairXY(it,ch),gone=benchHit(it,rm,x,y);return chairShape(it,ch,` data-ci="${i}" class="ch${i===sel?' chsel':''}${gone?' chgone':''}"`).replace('class="ch" ','')}).join('');
+  return`<div class="erow"><span class="lab">Sessel</span><label class="hint" style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" style="width:auto;margin:0" id="iChAuto"${man?'':' checked'}>automatisch nach Plätzen</label></div>
+  <div class="chprev"><svg id="chPrev" viewBox="${-pad} ${-pad} ${it.w+pad*2} ${it.h+pad*2}" role="img" aria-label="Vorschau Tisch ${esc(it.name)}"><g class="tb">${shape}<text class="n" x="${it.w/2}" y="${it.h/2}" dy=".35em">${esc(it.name)}</text></g>${chs}</svg>
+  <div class="erow">${it.kind!=='round'?'<button type="button" class="btn ghost" id="chRotL" aria-label="Nach links drehen">↺ Drehen</button><button type="button" class="btn ghost" id="chRotR" aria-label="Nach rechts drehen">↻ Drehen</button>':''}<button type="button" class="btn ghost" id="chAdd">+ Sessel</button><button type="button" class="btn ghost" id="chDel"${L.length?'':' disabled'}>${sel!=null?'Markierten Sessel entfernen':'− Sessel'}</button></div></div>
+  ${man&&it.kind!=='round'?`<div class="g4">${['t','r','b','l'].map(k=>`<label>${nm[k]}<input id="iCh${k}" type="number" min="0" max="30" value="${cnt(k)}"></label>`).join('')}</div>`:''}
+  <p class="hint" style="margin:4px 0 0">Sessel in der Vorschau ziehen, um sie zu verschieben, antippen zum Markieren. Sessel an einer Sitzbank (blass) fallen im Plan weg. Für Reservierungen zählt die Zahl bei „Plätze“.</p>`}
 function renderEditor(){
   const ed=$('editor');ed.hidden=!U.edit;if(!U.edit)return;const rm=room();
   if(!rm){ed.innerHTML='<p class="hint">Lege zuerst mit „+ Raum“ einen Raum an.</p>';return}
@@ -537,7 +545,7 @@ function drawTableSwap(){const r=S.res.find(x=>x.id===TS.id);if(!r){TS=null;retu
   <p class="hint" style="margin:0 0 10px"><b>${esc(r.name)}</b> · ${esc(r.time)}–${toT(t1)} · ${esc(r.pers)} Pers. · bisher ${r.tables.length?'Tisch '+esc(r.tables.map(tName).join(' + ')):'ohne Tisch'}</p>
   ${S.rooms.length>1?`<label>Raum<select id="tsRoom">${S.rooms.map(x=>`<option value="${esc(x.id)}"${x.id===TS.room?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}
   <fieldset><legend>${TS.multi?'Tische zusammenlegen':'Neuen Tisch antippen'}</legend><div class="tgrid">${ts.length?ts.map(t=>{const c=who(t.id);return`<label class="tck${c?' taken':''}"><input type="checkbox" data-ts="${esc(t.id)}"${TS.tables.includes(t.id)?' checked':''}><span><b>${esc(t.name)}</b><small>${t.seats} Pl.${c?' · '+esc(c.name):''}</small></span></label>`}).join(''):'<p class="hint">In diesem Raum gibt es noch keine Tische.</p>'}</div></fieldset>
-  <label class="hint" style="display:flex;gap:8px;align-items:center;margin:8px 0 0;cursor:pointer"><input type="checkbox" id="tsMulti"${TS.multi?' checked':''}>Mehrere Tische zusammenlegen</label>
+  <label class="hint" style="display:flex;gap:8px;align-items:center;margin:8px 0 0;cursor:pointer"><input type="checkbox" style="width:auto;margin:0" id="tsMulti"${TS.multi?' checked':''}>Mehrere Tische zusammenlegen</label>
   <p class="warn" id="tsWarn" aria-live="polite"${w.length?'':' hidden'}>${w.map(esc).join('<br>')}</p>
   <div class="mf"><button type="button" class="btn ghost" data-x>Abbrechen</button><span class="sp"></span><button type="button" class="btn" id="tsSave"${TS.tables.length?'':' disabled'}>Tisch übernehmen</button></div></div>`;
   $('modal').hidden=false}
@@ -700,11 +708,23 @@ $('editor').addEventListener('change',e=>{const rm=room();if(!rm)return;const it
   if(id==='rName')rm.name=v.trim()||rm.name;
   if(id==='rW')rm.w=clamp(snap(n),200,5000);if(id==='rH')rm.h=clamp(snap(n),200,5000);
   if(it){if(id==='iName')it.name=v.trim()||it.name;if(id==='iSeats')it.seats=clamp(Math.round(n),1,30);
-    if(id==='iChAuto'){it.chairs=e.target.checked?null:{...autoChairs(it)}}
-    if(/^iCh[ntrbl]$/.test(id)&&it.chairs)it.chairs={...it.chairs,[id.slice(3)]:clamp(Math.round(n),0,30)};
+    if(id==='iChAuto'){it.chairs=e.target.checked?null:{list:chairList(it)};U.chSel=null}
+    if(/^iCh[trbl]$/.test(id)&&it.chairs){const k=id.slice(3);it.chairs={list:[...chairList(it).filter(c=>c.s!==k),...even(clamp(Math.round(n),0,30),k)]};U.chSel=null}
     if(id==='iW'){it.w=clamp(snap(n),30,rm.w);if(it.kind==='round'||it.kind==='door')it.h=it.w}if(id==='iH')it.h=clamp(snap(n),20,rm.h)}
   for(const i of rm.items){i.w=Math.min(i.w,rm.w);i.h=Math.min(i.h,rm.h);i.x=clamp(i.x,0,rm.w-i.w);i.y=clamp(i.y,0,rm.h-i.h)}
   save();renderAll()});
+let CHD=null;
+$('editor').addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('[data-ci]');if(!c)return;const it=U.sel&&item(U.sel);if(!it)return;
+  e.preventDefault();CHD={it,i:+c.dataset.ci,svg:$('chPrev'),moved:false,x:e.clientX,y:e.clientY};try{c.setPointerCapture(e.pointerId)}catch(_){}});
+$('editor').addEventListener('pointermove',e=>{if(!CHD)return;if(!CHD.moved&&Math.hypot(e.clientX-CHD.x,e.clientY-CHD.y)<4)return;CHD.moved=true;
+  const{it,svg}=CHD,m=svg.getScreenCTM();if(!m)return;const P=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());let ch;
+  if(it.kind==='round'){const a=Math.atan2(P.x-it.w/2,-(P.y-it.h/2))*180/Math.PI;ch={s:'c',a:((Math.round(a/15)*15)%360+360)%360}}
+  else{const cx=clamp(P.x,0,it.w),cy=clamp(P.y,0,it.h),d={t:Math.hypot(P.x-cx,P.y),b:Math.hypot(P.x-cx,P.y-it.h),l:Math.hypot(P.x,P.y-cy),r:Math.hypot(P.x-it.w,P.y-cy)};
+    const k=Object.keys(d).reduce((a,b)=>d[b]<d[a]?b:a),p=k==='t'||k==='b'?cx/it.w:cy/it.h;ch={s:k,p:clamp(Math.round(p*20)/20,.05,.95)}}
+  const L=chairList(it).slice();L[CHD.i]=ch;CHD.list=L;
+  const el=svg.querySelector(`[data-ci="${CHD.i}"]`);if(el){const tmp=document.createElementNS('http://www.w3.org/2000/svg','g');tmp.innerHTML=chairShape(it,ch,` data-ci="${CHD.i}"`);const n=tmp.firstChild;n.setAttribute('class','ch chsel');el.replaceWith(n)}});
+['pointerup','pointercancel'].forEach(ev=>$('editor').addEventListener(ev,()=>{if(!CHD)return;const{it,i,moved,list}=CHD;CHD=null;
+  if(moved&&list){it.chairs={list};U.chSel=i;save();renderAll()}else{U.chSel=U.chSel===i?null:i;renderEditor()}}));
 $('editor').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const rm=room();
   if(b.id==='eDone'){U.edit=false;U.sel=null;persistUI();return renderAll()}
   if(b.dataset.add){const k=b.dataset.add,nums=rm.items.map(i=>parseInt(i.name)).filter(n=>!isNaN(n));
@@ -712,7 +732,14 @@ $('editor').addEventListener('click',e=>{const b=e.target.closest('button');if(!
     const it={id:'t'+uid(),kind:k,rot:0,name:k==='fix'?'Element':k==='door'?'Tür':k==='bench'?'Sitzbank':String(Math.max(0,...S.rooms.flatMap(r=>r.items.map(i=>parseInt(i.name)).filter(n=>!isNaN(n))))+1),x:snap(rm.w/2-w/2),y:snap(rm.h/2-h/2),w,h,seats:s};
     rm.items.push(it);U.sel=it.id;save();return renderAll()}
   const it=U.sel&&item(U.sel);
-  if(it&&b.id==='iRot'){if(it.kind==='door'||it.kind==='bench')it.rot=((it.rot||0)+1)%4;if(it.kind!=='door')[it.w,it.h]=[it.h,it.w];if(it.kind==='rect'&&it.chairs){const c=it.chairs;it.chairs={t:c.l||0,r:c.t||0,b:c.r||0,l:c.b||0}}it.x=clamp(it.x,0,rm.w-it.w);it.y=clamp(it.y,0,rm.h-it.h);save();return renderAll()}
+  if(it&&(b.id==='chRotL'||b.id==='chRotR')&&it.kind==='rect'){const cw=b.id==='chRotR';rotChairs(it,cw);[it.w,it.h]=[it.h,it.w];const cx=it.x+it.h/2,cy=it.y+it.w/2;it.x=clamp(snap(cx-it.w/2),0,rm.w-it.w);it.y=clamp(snap(cy-it.h/2),0,rm.h-it.h);save();return renderAll()}
+  if(it&&b.id==='chAdd'){const L=chairList(it);let n;
+    if(it.kind==='round'){const as=L.map(c=>c.a).sort((x,y)=>x-y);let best=0,gap=360;if(as.length){gap=0;for(let i=0;i<as.length;i++){const g=((as[(i+1)%as.length]-as[i])+360)%360||360;if(g>gap){gap=g;best=as[i]}}}n={s:'c',a:Math.round((best+gap/2)%360)}}
+    else{const ks=it.w>=it.h?['t','b','l','r']:['l','r','t','b'],k=ks.reduce((a,k)=>L.filter(c=>c.s===k).length<L.filter(c=>c.s===a).length?k:a,ks[0]),m=L.filter(c=>c.s===k).length+1;
+      it.chairs={list:[...L.filter(c=>c.s!==k),...even(m,k)]};U.chSel=null;save();return renderAll()}
+    it.chairs={list:[...L,n]};U.chSel=it.chairs.list.length-1;save();return renderAll()}
+  if(it&&b.id==='chDel'){const L=chairList(it);if(!L.length)return;const i=U.chSel!=null&&U.chSel<L.length?U.chSel:L.length-1;it.chairs={list:L.filter((_,j)=>j!==i)};U.chSel=null;save();return renderAll()}
+  if(it&&b.id==='iRot'){if(it.kind==='door'||it.kind==='bench')it.rot=((it.rot||0)+1)%4;if(it.kind!=='door')[it.w,it.h]=[it.h,it.w];if(it.kind==='rect')rotChairs(it,true);it.x=clamp(it.x,0,rm.w-it.w);it.y=clamp(it.y,0,rm.h-it.h);save();return renderAll()}
   if(it&&b.id==='iDup'){const c={...it,id:'t'+uid(),x:clamp(it.x+30,0,rm.w-it.w),y:clamp(it.y+30,0,rm.h-it.h)};const nm=parseInt(it.name);if(!isNaN(nm))c.name=String(Math.max(...S.rooms.flatMap(r=>r.items.map(i=>parseInt(i.name)).filter(n=>!isNaN(n))))+1);rm.items.push(c);U.sel=c.id;save();return renderAll()}
   if(it&&b.id==='iDel'&&arm(b)){rm.items=rm.items.filter(i=>i.id!==it.id);S.res.forEach(r=>r.tables=r.tables.filter(t=>t!==it.id));U.sel=null;save();return renderAll()}
   if(b.id==='rDel'&&arm(b,'Raum samt Reservierungen löschen?')){S.rooms=S.rooms.filter(r=>r.id!==rm.id);S.res=S.res.filter(r=>r.room!==rm.id);U.room=null;U.sel=null;save();renderAll()}});

@@ -173,6 +173,7 @@ function cleanRooms(rooms) {
 }
 function cleanChairs(c) {
   if (!c || typeof c !== 'object') return null;
+  if (Array.isArray(c.list)) return { list: c.list.slice(0, 40).filter(x => x && ['t', 'r', 'b', 'l', 'c'].includes(x.s)).map(x => x.s === 'c' ? { s: 'c', a: ((Math.round(+x.a || 0) % 360) + 360) % 360 } : { s: x.s, p: Math.round(clamp(+x.p || 0, 0, 1) * 1000) / 1000 }) };
   const n = k => clamp(Math.round(+c[k] || 0), 0, 30), o = {};
   for (const k of ['n', 't', 'r', 'b', 'l']) if (c[k] != null) o[k] = n(k);
   return Object.keys(o).length ? o : null;
