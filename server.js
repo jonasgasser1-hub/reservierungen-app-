@@ -6,7 +6,7 @@
  *
  * Umgebungsvariablen:
  *   DATABASE_URL     Postgres-Verbindung (auf Render automatisch aus der Datenbank)
- *   STAFF_PASSWORD   Passwort für das Team (Login der Team-App)
+ *   STAFF_PASSWORD   Passwort für das Team (Login der Team-App); "aus" = ohne Passwort, offen für alle
  *   SESSION_SECRET   zufälliger langer Text zum Signieren der Anmeldung
  *   PUBLIC_URL       z. B. https://langwies-reservierungen.onrender.com (für Links in Mails)
  *   RESEND_API_KEY   optional: API-Schlüssel von resend.com für E-Mails
@@ -22,6 +22,7 @@ const crypto = require('crypto');
 const PORT = process.env.PORT || 3000;
 const WEB = path.join(__dirname, 'web');
 const PASSWORD = process.env.STAFF_PASSWORD || 'langwies';
+const NO_LOGIN = ['aus', 'off', 'none', 'keins'].includes(PASSWORD.trim().toLowerCase());
 const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
 const PUBLIC_URL = (process.env.PUBLIC_URL || '').replace(/\/$/, '');
 const RESEND_KEY = process.env.RESEND_API_KEY || '';
@@ -287,7 +288,7 @@ async function scheduler() {
 /* ---------- Anmeldung ---------- */
 const sign = v => crypto.createHmac('sha256', SECRET).update(v).digest('base64url');
 function cookieOf(req, name) { const m = (req.headers.cookie || '').match(new RegExp('(?:^|;\\s*)' + name + '=([^;]+)')); return m ? decodeURIComponent(m[1]) : null; }
-function authed(req) { const c = cookieOf(req, 'lw'); if (!c) return false; const [exp, sig] = c.split('.'); if (!(+exp > Date.now()) || !sig) return false; const good = sign(exp); return sig.length === good.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(good)); }
+function authed(req) { if (NO_LOGIN) return true; const c = cookieOf(req, 'lw'); if (!c) return false; const [exp, sig] = c.split('.'); if (!(+exp > Date.now()) || !sig) return false; const good = sign(exp); return sig.length === good.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(good)); }
 function loginCookie(req) { const exp = String(Date.now() + 30 * 86400000), secure = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : ''; return `lw=${exp}.${sign(exp)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${30 * 86400}${secure}`; }
 const loginTries = new Map();
 
@@ -447,6 +448,7 @@ async function handle(req, res) {
     }
 
     /* Team: Anmeldung */
+    if (NO_LOGIN && (p === '/login' || p === '/logout')) { res.writeHead(303, { Location: '/' }); return res.end(); }
     if (p === '/login' && M === 'GET') return send(res, 200, loginPage());
     if (p === '/login' && M === 'POST') {
       if (limited('login:' + ipOf(req), 10, 15 * 60000)) return send(res, 429, loginPage('Zu viele Versuche. Bitte in 15 Minuten nochmal.'));
