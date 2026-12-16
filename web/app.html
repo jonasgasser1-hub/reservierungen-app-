@@ -508,7 +508,7 @@ function openTableSwap(id){const r=S.res.find(x=>x.id===id);if(!r)return;
   if(r.status==='wait'&&!SVC())return toast('Gäste auf der Warteliste bitte über „Platzieren“ an einen Tisch setzen.');
   if(r.status==='storno'||r.status==='noshow')return toast('Diese Reservierung ist nicht aktiv.');
   if(!S.rooms.length)return toast('Noch keine Tische angelegt.');
-  TS={id,room:S.rooms.some(x=>x.id===r.room)?r.room:S.rooms[0].id,tables:[...r.tables]};drawTableSwap()}
+  TS={id,room:S.rooms.some(x=>x.id===r.room)?r.room:S.rooms[0].id,tables:[...r.tables],multi:r.tables.length>1};drawTableSwap()}
 function drawTableSwap(){const r=S.res.find(x=>x.id===TS.id);if(!r){TS=null;return closeModal()}
   const t0=toMin(r.time),t1=t0+ +r.dur,rm=S.rooms.find(x=>x.id===TS.room),ts=rm?rm.items.filter(i=>i.kind!=='fix'):[];
   const who=tid=>S.res.find(x=>x.id!==r.id&&active(x)&&x.date===r.date&&x.tables.includes(tid)&&toMin(x.time)<t1&&t0<toMin(x.time)+ +x.dur);
@@ -518,14 +518,16 @@ function drawTableSwap(){const r=S.res.find(x=>x.id===TS.id);if(!r){TS=null;retu
   $('modal').innerHTML=`<div class="card" id="tsw"><div class="mh"><h2>Tisch ändern</h2><button type="button" class="ib" data-x aria-label="Schließen">×</button></div>
   <p class="hint" style="margin:0 0 10px"><b>${esc(r.name)}</b> · ${esc(r.time)}–${toT(t1)} · ${esc(r.pers)} Pers. · bisher ${r.tables.length?'Tisch '+esc(r.tables.map(tName).join(' + ')):'ohne Tisch'}</p>
   ${S.rooms.length>1?`<label>Raum<select id="tsRoom">${S.rooms.map(x=>`<option value="${esc(x.id)}"${x.id===TS.room?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>`:''}
-  <fieldset><legend>Tische (mehrere möglich)</legend><div class="tgrid">${ts.length?ts.map(t=>{const c=who(t.id);return`<label class="tck${c?' taken':''}"><input type="checkbox" data-ts="${esc(t.id)}"${TS.tables.includes(t.id)?' checked':''}><span><b>${esc(t.name)}</b><small>${t.seats} Pl.${c?' · '+esc(c.name):''}</small></span></label>`}).join(''):'<p class="hint">In diesem Raum gibt es noch keine Tische.</p>'}</div></fieldset>
+  <fieldset><legend>${TS.multi?'Tische zusammenlegen':'Neuen Tisch antippen'}</legend><div class="tgrid">${ts.length?ts.map(t=>{const c=who(t.id);return`<label class="tck${c?' taken':''}"><input type="checkbox" data-ts="${esc(t.id)}"${TS.tables.includes(t.id)?' checked':''}><span><b>${esc(t.name)}</b><small>${t.seats} Pl.${c?' · '+esc(c.name):''}</small></span></label>`}).join(''):'<p class="hint">In diesem Raum gibt es noch keine Tische.</p>'}</div></fieldset>
+  <label class="hint" style="display:flex;gap:8px;align-items:center;margin:8px 0 0;cursor:pointer"><input type="checkbox" id="tsMulti"${TS.multi?' checked':''}>Mehrere Tische zusammenlegen</label>
   <p class="warn" id="tsWarn" aria-live="polite"${w.length?'':' hidden'}>${w.map(esc).join('<br>')}</p>
   <div class="mf"><button type="button" class="btn ghost" data-x>Abbrechen</button><span class="sp"></span><button type="button" class="btn" id="tsSave"${TS.tables.length?'':' disabled'}>Tisch übernehmen</button></div></div>`;
   $('modal').hidden=false}
 $('modal').addEventListener('change',e=>{if(!TS||M)return;
   if(e.target.id==='tsRoom'){TS.room=e.target.value;TS.tables=[];return drawTableSwap()}
+  if(e.target.id==='tsMulti'){TS.multi=e.target.checked;if(!TS.multi&&TS.tables.length>1)TS.tables=TS.tables.slice(-1);return drawTableSwap()}
   const tid=e.target.dataset&&e.target.dataset.ts;if(!tid)return;
-  TS.tables=e.target.checked?[...TS.tables.filter(x=>x!==tid),tid]:TS.tables.filter(x=>x!==tid);drawTableSwap()});
+  TS.tables=TS.multi?(e.target.checked?[...TS.tables.filter(x=>x!==tid),tid]:TS.tables.filter(x=>x!==tid)):[tid];drawTableSwap()});
 $('modal').addEventListener('click',e=>{if(!TS||M)return;if(e.target.id==='modal'||e.target.closest('[data-x]')){TS=null;return}
   if(e.target.id!=='tsSave'||!TS.tables.length)return;const r=S.res.find(x=>x.id===TS.id);if(!r){TS=null;return closeModal()}
   const old={room:r.room,tables:[...r.tables],status:r.status,time:r.time,date:r.date};r.room=TS.room;r.tables=[...TS.tables];if(r.status==='wait'){r.status='da';r.date=today();r.time=toT(nowMin())}TS=null;closeModal();save();renderAll();
