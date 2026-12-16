@@ -125,7 +125,19 @@ async function initStore() {
     DB.rooms = defaultRooms();
     await store.putDoc('rooms', DB.rooms); await store.putDoc('settings', DB.settings);
   }
+  applyLangwiesHours();
   log(`Speicher: ${store.kind}, ${DB.res.size} Reservierungen, ${DB.fb.size} Bewertungen`);
+}
+/* Öffnungszeiten wie auf langwies.at (Küche), nur solange noch die Standardzeiten eingetragen sind */
+function applyLangwiesHours() {
+  const s = DB.settings, h = s.hours || {};
+  const isDefault = [0, 1, 2, 3, 4, 5, 6].every(d => JSON.stringify(h[d] || h[String(d)]) === '[["11:00","22:00"]]');
+  if (!isDefault) return;
+  const wk = [['17:00', '21:00']];
+  s.hours = { 0: [], 1: wk, 2: wk, 3: wk, 4: wk, 5: wk, 6: [['11:30', '21:00']] };
+  s.closedDays = [...new Set([...(s.closedDays || []), '2026-12-23', '2026-12-24'])];
+  store.putDoc('settings', s);
+  log('Öffnungszeiten von langwies.at übernommen');
 }
 function bump() { return ++DB.ver; }
 function setRes(r) { r.v = bump(); DB.res.set(r.id, r); store.putRes(r); }
