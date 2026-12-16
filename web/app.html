@@ -108,17 +108,17 @@ label.cb input{width:20px;height:20px;accent-color:var(--accent);flex:none;margi
 .main{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:20px;padding-block:16px 48px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px}
 .planbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.legend{display:flex;gap:16px;font-size:14px;font-weight:600;color:var(--fg);flex-wrap:wrap}
 .legend span{display:flex;align-items:center;gap:6px}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1.5px solid var(--tbs)}
+.legend i{display:inline-block;width:18px;height:18px;border-radius:5px;border:2px solid var(--tbs)}
 .fig svg{display:block;width:100%;height:auto;max-height:72vh;user-select:none}
 .plan .floor{fill:var(--floor)}.plan .wall{fill:none;stroke:var(--tbs);stroke-width:5}
 .plan .gl{stroke:var(--gl);stroke-width:1.5}
 .plan .ch{fill:var(--ch)}
-.plan .tb .top{fill:var(--surface);stroke:var(--tbs);stroke-width:2.5;filter:drop-shadow(0 2px 2px rgb(0 0 0/.1))}
-.plan .tb.soon .top{fill:var(--accent-soft)}
-.plan .tb.busy .top{fill:var(--accent);stroke:var(--accent)}.plan .tb.busy text{fill:var(--accent-ink)}
-.plan .tb.busy .ch{fill:color-mix(in srgb,var(--accent) 55%,var(--ch))}
+.plan .tb .top{fill:#E3F4E4;stroke:#3B9A5C;stroke-width:2.5;filter:drop-shadow(0 2px 2px rgb(0 0 0/.1))}.plan .tb .ch{fill:#BFE3C6}
+.plan .tb.soon .top{fill:#FFEDB8;stroke:#D79A00}.plan .tb.soon .ch{fill:#F6D98A}
+.plan .tb.busy .top{fill:#E5574B;stroke:#C23E33}.plan .tb.busy text{fill:#fff}
+.plan .tb.busy .ch{fill:#F2A79F}
 .plan text{fill:var(--fg);text-anchor:middle;pointer-events:none;font-variant-numeric:tabular-nums}
 .plan .n{font-weight:700}.plan .s{opacity:.85}
 .plan g[data-id]{cursor:pointer;outline:none}
@@ -187,6 +187,9 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 10
 .tck input:checked+span{border-color:var(--accent);background:var(--accent-soft)}
 .tck input:focus-visible+span{outline:2px solid var(--accent)}
 .btn.svc-on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.big{min-height:48px;padding:10px 20px;font-size:17px;font-weight:700}
+.gmore{position:relative;align-self:stretch;display:flex}.gmore>.btn{min-height:48px}.gmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:6;display:grid;gap:6px;min-width:220px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 8px 24px rgb(70 55 25/.15)}.gmenu .btn{justify-content:flex-start;width:100%}
+.svcbar .btn{margin-left:8px;min-height:32px;padding:4px 12px}
 .svcbar{margin:10px 0 0;padding:9px 12px;border-radius:var(--r);background:var(--accent-soft);font-size:13.5px}
 .chprev{display:grid;gap:8px}.chprev svg{width:100%;max-height:260px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);touch-action:none}
 .chprev .ch{fill:var(--sunk);stroke:var(--tbs);stroke-width:2;cursor:grab}.chprev .ch.chsel{fill:var(--accent);stroke:var(--accent)}.chprev .ch.chgone{opacity:.35;stroke-dasharray:4 3}
@@ -262,7 +265,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 10
   <main class="main">
     <section class="panel">
       <div class="planbar">
-        <div class="legend"><span><i style="background:var(--surface)"></i>Frei</span><span><i style="background:var(--accent-soft)"></i>Reserviert in 90 Min.</span><span><i style="background:var(--accent);border-color:var(--accent)"></i>Belegt</span></div>
+        <div class="legend"><span><i style="background:#E3F4E4;border-color:#3B9A5C"></i>Frei</span><span><i style="background:#FFEDB8;border-color:#D79A00"></i>Gleich reserviert (in 90 Min.)</span><span><i style="background:#E5574B;border-color:#C23E33"></i>Besetzt</span></div>
         <button id="editBtn" class="btn ghost">Raumplan bearbeiten</button>
       </div>
       <div class="fig" id="fig"><svg id="plan" class="plan" role="img" aria-label="Raumplan"></svg></div>
@@ -477,7 +480,7 @@ function renderGuests(){const box=$('vGuests');if(!box||box.hidden||typing(box))
     const chk=r.status==='wait'?`<span class="gchk" title="Position auf der Warteliste">${waiting.indexOf(r)+1}.</span>`:`<label class="gchk" title="Angekommen abhaken"><input type="checkbox" data-arr="${esc(r.id)}"${r.status==='da'?' checked':''}${r.status==='storno'||r.status==='noshow'?' disabled':''} aria-label="${esc(r.name)} ist angekommen"></label>`;
     return`<li class="g ${cls}${lt}${noTab(r)?' notab':''}${conflicts(r).length?' conf':''}">${chk}<button class="gbody" data-r="${esc(r.id)}" title="${SVC()?'Service-Zeit: ':'Tippen: bearbeiten · '}Doppelt tippen: angekommen · Gedrückt halten: Tisch ändern"><span class="gt">${esc(r.time)}<span class="gc">${cd(r)}</span></span><span class="gi"><b>${esc(r.name)}</b><span class="gm"><span class="gp">${esc(r.pers)} Pers.</span>${r.source==='online'?'<b class="src">Online</b>':r.source==='walkin'?'<b class="src walkin">Walk-in</b>':''}${r.phone?`<span class="gph">${esc(r.phone)}</span>`:''}</span>${badges(r)}${conflicts(r).length?`<em class="gconf">⚠ Überschneidung: ${conflicts(r).map(x=>`${esc(x.name)} ${esc(x.time)} an Tisch ${esc(x.tables.filter(t=>r.tables.includes(t)).map(tName).join(' + '))}`).join(', ')}</em>`:''}${r.note?`<i>${esc(r.note)}</i>`:''}</span>${r.status==='wait'?'':'<span class="gtb">'}${r.status==='wait'?'':r.tables.length?`<small>Tisch</small><strong>${esc(r.tables.map(tName).join(' + '))}</strong><small>${esc(rm?rm.name:'')}</small>`:'<small>kein</small><strong>Tisch</strong><small>zuweisen</small>'}${r.status==='wait'?'':'</span>'}</button>${side}</li>`};
   const sec=(t,a,cls)=>a.length?`<h2 class="gsec">${t}</h2><ol class="glist">${a.map(r=>row(r,cls)).join('')}</ol>`:'';
-  box.innerHTML=`<div class="ghead"><div><h1>Gästeliste</h1><p>${esc(fmtDate(U.date))}${isToday?' · heute':''}</p></div><div class="gstats"><div class="gstat"><small>Erwartet</small><b>${gs(open)}</b></div><div class="gstat"><small>Angekommen</small><b>${gs(here)}</b></div>${waiting.length?`<div class="gstat"><small>Warteliste</small><b>${waiting.length}</b></div>`:''}<button class="btn ghost" data-voice><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/></svg>Sprache</button><button class="btn ghost" data-print>Drucken</button><button class="btn ghost" data-walk>Walk-in</button><button class="btn" id="newRes2">+ Reservierung</button><button class="btn ${SVC()?'svc-on':'ghost'}" data-svc aria-pressed="${SVC()}">Service-Zeit${SVC()?' an':''}</button></div></div>${SVC()?'<p class="svcbar"><b>Service-Zeit:</b> Reservierungen sind gesperrt. Doppelt tippen = angekommen · gedrückt halten = Tisch ändern.</p>':''}`
+  box.innerHTML=`<div class="ghead"><div><h1>Gästeliste</h1><p>${esc(fmtDate(U.date))}${isToday?' · heute':''}</p></div><div class="gstats"><div class="gstat"><small>Erwartet</small><b>${gs(open)}</b></div><div class="gstat"><small>Angekommen</small><b>${gs(here)}</b></div>${waiting.length?`<div class="gstat"><small>Warteliste</small><b>${waiting.length}</b></div>`:''}<button class="btn ghost big" data-walk>Walk-in</button><button class="btn big" id="newRes2">+ Reservierung</button><div class="gmore"><button class="btn ghost" data-more aria-expanded="${U.more?'true':'false'}">Mehr ▾</button>${U.more?`<div class="gmenu" role="menu"><button class="btn ghost" data-voice role="menuitem"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/></svg>Per Sprache</button><button class="btn ghost" data-print role="menuitem">Drucken</button><button class="btn ${SVC()?'svc-on':'ghost'}" data-svc role="menuitem">${SVC()?'Service-Zeit beenden':'Service-Zeit starten'}</button></div>`:''}</div></div></div>${SVC()?'<p class="svcbar"><b>Service-Zeit läuft:</b> Reservierungen sind gesperrt. Doppelt tippen = angekommen · gedrückt halten = Tisch ändern. <button class="btn ghost" data-svc>Beenden</button></p>':''}`
     +noteField()
     +(!day.length?'<div class="gempty">Für diesen Tag gibt es noch keine Reservierungen.</div>':(!open.length&&here.length&&!waiting.length?'<p class="gall">Alle Gäste sind da.</p>':''))
     +sec('Warteliste',waiting,'wait')+sec(isToday?'Als Nächstes':'Erste Reservierung',next,'next')+sec('Danach',later,'')+sec('Überfällig – noch nicht da',late,'late')+sec('Angekommen',here,'done')+sec('No-Show',ns,'noshow')+sec('Storniert',off,'storno')+KBD;
@@ -518,7 +521,9 @@ function setStatus(r,st,msg){const old=r.status;r.status=st;save();renderAll();t
 $('vGuests').addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.arr;if(!id)return;const r=S.res.find(x=>x.id===id);if(!r)return;
   setStatus(r,e.target.checked?'da':'ok',e.target.checked?`${r.name} ist angekommen`:`${r.name} wieder als erwartet markiert`)});
 const SVC=()=>!!SET.service;
-$('vGuests').addEventListener('click',e=>{if(e.target.closest('[data-svc]')){SET={...SET,service:!SET.service};save();renderGuests();return toast(SET.service?'Service-Zeit an – Reservierungen sind gesperrt':'Service-Zeit aus')}
+$('vGuests').addEventListener('click',e=>{if(e.target.closest('[data-more]')){U.more=!U.more;return renderGuests()}
+  if(U.more){U.more=false;renderGuests()}
+  if(e.target.closest('[data-svc]')){SET={...SET,service:!SET.service};save();renderGuests();return toast(SET.service?'Service-Zeit an – Reservierungen sind gesperrt':'Service-Zeit aus')}
   if(e.target.closest('#newRes2'))return openRes({});if(e.target.closest('[data-voice]'))return openVoice();
   if(e.target.closest('[data-walk]'))return openWalkin();if(e.target.closest('[data-print]'))return window.print();
   const ns=!SVC()&&e.target.closest('[data-ns]');if(ns){const r=S.res.find(x=>x.id===ns.dataset.ns);if(r)setStatus(r,'noshow',`${r.name} als No-Show markiert – Tisch ist wieder frei`);return}
