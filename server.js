@@ -167,9 +167,15 @@ function cleanRooms(rooms) {
     id: str(r.id, 30) || uid('r'), name: str(r.name, 60) || 'Raum', w: clamp(+r.w || 800, 200, 5000), h: clamp(+r.h || 500, 200, 5000),
     items: (Array.isArray(r.items) ? r.items : []).slice(0, 200).map(i => ({
       id: str(i.id, 30) || uid('t'), kind: ['round', 'rect', 'fix', 'door', 'bench'].includes(i.kind) ? i.kind : 'rect', rot: clamp(Math.round(+i.rot || 0), 0, 3), name: str(i.name, 40) || '?',
-      x: clamp(+i.x || 0, 0, 5000), y: clamp(+i.y || 0, 0, 5000), w: clamp(+i.w || 80, 10, 5000), h: clamp(+i.h || 80, 10, 5000), seats: clamp(Math.round(+i.seats || 0), 0, 60)
+      x: clamp(+i.x || 0, 0, 5000), y: clamp(+i.y || 0, 0, 5000), w: clamp(+i.w || 80, 10, 5000), h: clamp(+i.h || 80, 10, 5000), seats: clamp(Math.round(+i.seats || 0), 0, 60), chairs: cleanChairs(i.chairs)
     }))
   }));
+}
+function cleanChairs(c) {
+  if (!c || typeof c !== 'object') return null;
+  const n = k => clamp(Math.round(+c[k] || 0), 0, 30), o = {};
+  for (const k of ['n', 't', 'r', 'b', 'l']) if (c[k] != null) o[k] = n(k);
+  return Object.keys(o).length ? o : null;
 }
 function cleanHours(h) {
   const out = {};
