@@ -270,15 +270,15 @@ function slotsFor(date, pers) {
 const mailReady = () => !!(RESEND_KEY && MAIL_FROM);
 function mailLayout(title, body) {
   const s = DB.settings;
-  return `<!doctype html><html><body style="margin:0;background:#F2F2EE;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1C1C1E">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F2EE;padding:24px 12px"><tr><td align="center">
+  return `<!doctype html><html><body style="margin:0;background:#FBF8F1;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#1C1C1E">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBF8F1;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border:1px solid #D8D8D2;border-radius:10px;overflow:hidden">
-<tr><td style="background:#5F6446;color:#fff;padding:16px 22px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:14px">${esc(s.name)}</td></tr>
+<tr><td style="background:#6B7C3A;color:#fff;padding:16px 22px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:14px">${esc(s.name)}</td></tr>
 <tr><td style="padding:22px"><h1 style="font-size:20px;margin:0 0 12px">${esc(title)}</h1>${body}</td></tr>
 <tr><td style="padding:14px 22px;border-top:1px solid #EAEAE4;color:#6C6C70;font-size:12px">${esc(s.name)}${s.address ? ' · ' + esc(s.address) : ''}${s.phone ? ' · Tel. ' + esc(s.phone) : ''}</td></tr>
 </table></td></tr></table></body></html>`;
 }
-const btn = (href, label) => `<p style="margin:18px 0 4px"><a href="${esc(href)}" style="display:inline-block;background:#5F6446;color:#fff;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">${esc(label)}</a></p>`;
+const btn = (href, label) => `<p style="margin:18px 0 4px"><a href="${esc(href)}" style="display:inline-block;background:#6B7C3A;color:#fff;text-decoration:none;padding:11px 18px;border-radius:8px;font-weight:600">${esc(label)}</a></p>`;
 const resTable = r => `<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:1.6;margin:6px 0">
 <tr><td style="color:#6C6C70;padding-right:16px">Datum</td><td><b>${esc(fmtDate(r.date))}</b></td></tr>
 <tr><td style="color:#6C6C70;padding-right:16px">Uhrzeit</td><td><b>${esc(r.time)} Uhr</b></td></tr>
@@ -386,10 +386,10 @@ function publicInfo() {
 
 /* Einfache Seiten (Verwalten, Feedback, Login) im Langwies-Stil */
 function page(title, inner, opts = {}) {
-  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#5F6446"><meta name="robots" content="noindex">
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#6B7C3A"><meta name="color-scheme" content="only light"><meta name="robots" content="noindex">
 <title>${esc(title)}</title><link rel="icon" href="/icons/icon-32.png"><style>
-:root{--bg:#F2F2EE;--surface:#fff;--sunk:#EAEAE4;--line:#D8D8D2;--fg:#1C1C1E;--muted:#6C6C70;--accent:#5F6446;--accent-soft:#E8EADD;--ok:#2F9A58;--ok-soft:#DCEFD9;--bad:#D4382C;--bad-soft:#F6D9D2;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#000;--surface:#1C1C1E;--sunk:#2C2C2E;--line:#38383A;--fg:#F2F2F7;--muted:#98989F;--accent:#AEB98C;--accent-soft:#2C3024;--ok:#52C27A;--ok-soft:#1E3324;--bad:#F0665A;--bad-soft:#3D1C1A;color-scheme:dark}}
+:root{--bg:#FBF8F1;--surface:#fff;--sunk:#F4EFE4;--line:#E7E0D1;--fg:#2B2822;--muted:#7B7467;--accent:#6B7C3A;--accent-soft:#EEF2DC;--ok:#2F9A58;--ok-soft:#DCEFD9;--bad:#D4382C;--bad-soft:#F6D9D2;color-scheme:light}
+
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
 header{background:var(--surface);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:10px}header img{width:30px;height:30px;border-radius:7px}
 header b{letter-spacing:.14em;text-transform:uppercase;font-size:15px}main{max-width:520px;margin:0 auto;padding:22px 16px 48px}
