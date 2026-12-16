@@ -187,7 +187,7 @@ function cleanSettings(s) {
     onlineRooms: (Array.isArray(s.onlineRooms) ? s.onlineRooms : []).map(x => str(x, 30)).slice(0, 30), guestNote: str(s.guestNote, 600),
     privacyUrl: /^https:\/\//.test(s.privacyUrl || '') ? str(s.privacyUrl, 300) : '', imprintUrl: /^https:\/\//.test(s.imprintUrl || '') ? str(s.imprintUrl, 300) : '',
     mailConfirm: b(s.mailConfirm), mailReminder: b(s.mailReminder), reminderHours: clamp(Math.round(+s.reminderHours || 24), 1, 168),
-    mailFeedback: b(s.mailFeedback), feedbackDelayMin: clamp(Math.round(+s.feedbackDelayMin || 60), 0, 2880),
+    service: b(s.service), mailFeedback: b(s.mailFeedback), feedbackDelayMin: clamp(Math.round(+s.feedbackDelayMin || 60), 0, 2880),
     dayNotes: cleanNotes(s.dayNotes)
   };
 }
