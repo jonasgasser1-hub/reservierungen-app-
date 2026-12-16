@@ -101,7 +101,7 @@ let I={name:'Langwies',maxPers:8,daysAhead:60,hours:{},closedDays:[],online:true
 try{const j=JSON.parse($('info').textContent);if(j)I=j}catch(e){}
 const st={pers:2,date:null,time:null};
 document.title='Tisch reservieren – '+I.name;$('hName').textContent=I.name;
-const open=d=>(I.hours[(I.holidays||[]).includes(d)?6:new Date(d+'T12:00').getDay()]||[]).length>0&&!I.closedDays.includes(d);
+const open=d=>((I.specialHours&&I.specialHours[d])||I.hours[(I.holidays||[]).includes(d)?6:new Date(d+'T12:00').getDay()]||[]).length>0&&!I.closedDays.includes(d);
 const fmtLong=d=>new Date(d+'T12:00').toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});
 const tel=I.phone?`<a href="tel:${esc(I.phone.replace(/[^\d+]/g,''))}">${esc(I.phone)}</a>`:'';
 

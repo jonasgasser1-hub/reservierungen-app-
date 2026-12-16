@@ -120,7 +120,7 @@ label.cb input{width:20px;height:20px;accent-color:var(--accent);flex:none;margi
 .plan .tb.busy .top{fill:#E5574B;stroke:#C23E33}.plan .tb.busy text{fill:#fff}
 .plan .tb.busy .ch{fill:#F2A79F}
 .plan text{fill:var(--fg);text-anchor:middle;pointer-events:none;font-variant-numeric:tabular-nums}
-.plan .n{font-weight:700}.plan .s{opacity:.85}
+.plan .n{font-weight:700}.plan .s{opacity:.9;font-size:.9em}
 .plan g[data-id]{cursor:pointer;outline:none}
 .plan g[data-id]:focus-visible .top,.plan g.sel .top,.plan g.sel rect{stroke:var(--warn);stroke-width:5;stroke-dasharray:10 6}
 .plan .fx rect{fill:var(--sunk);stroke:var(--tbs);stroke-width:2;stroke-dasharray:8 5}
@@ -187,6 +187,19 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 10
 .tck input:checked+span{border-color:var(--accent);background:var(--accent-soft)}
 .tck input:focus-visible+span{outline:2px solid var(--accent)}
 .btn.svc-on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.autobar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 0;padding:10px 14px;border-radius:var(--r);background:var(--bad-soft);border:1px solid var(--bad);color:var(--bad);font-size:16px}.autobar .btn{background:var(--bad);border-color:var(--bad);color:#fff;min-height:44px;font-weight:700}
+.gallergy,.rallergy{font-style:normal;font-weight:800;font-size:16px;color:#fff;background:var(--bad);border-radius:6px;padding:4px 10px;justify-self:start;opacity:1!important}.rallergy{display:block;font-size:13px;margin-top:4px}
+.glate{font-style:normal;font-weight:700;font-size:15px;color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:3px 8px;justify-self:start}
+.gic{margin-left:6px;font-size:.85em;opacity:1!important}
+.tdl{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px}.tdr{all:unset;box-sizing:border-box;display:grid;grid-template-columns:110px 1fr;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:16px}.tdr:hover{background:var(--sunk)}.tdr.cur{border-color:#C23E33;background:#FCE3DE}.tdr.ns{opacity:.55}.tdt{font-weight:700;font-variant-numeric:tabular-nums}.tdr .ok{color:var(--ok);font-weight:700}
+.ldghost{position:fixed;z-index:50;pointer-events:none;transform:translate(12px,12px);background:var(--accent);color:#fff;font-weight:700;padding:8px 12px;border-radius:10px;box-shadow:0 8px 20px rgb(0 0 0/.2);white-space:nowrap}body.ldrag{user-select:none;-webkit-user-select:none;cursor:grabbing}
+.plan g.drop .top{stroke:var(--accent)!important;stroke-width:6!important;fill:#CDE9D2!important}.list button[data-r]{touch-action:pan-y}
+body.bigplan .load,body.bigplan .timebar{display:none}@media(min-width:900px){body.bigplan .main{grid-template-columns:minmax(0,3fr) minmax(260px,1fr)}}
+.tlno{color:var(--bad)!important}.tlnol b{color:var(--bad)}.tlnot{background:repeating-linear-gradient(135deg,transparent 0 8px,var(--bad-soft) 8px 16px)}.tlbar.notab{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important}
+.netbar{position:sticky;top:0;z-index:20;background:var(--bad);color:#fff;padding:10px 16px;font-size:15px;text-align:center}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:10px}.wday{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}.wday.today{border-color:var(--accent);box-shadow:inset 0 4px 0 var(--accent),var(--shadow)}.wday.sel .wdh{background:var(--accent-soft)}.wday.closed{opacity:.6}
+.wdh{all:unset;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;width:100%;padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--line)}.wdn{font-size:19px;font-weight:800}.wds{font-size:15px;color:var(--muted)}.wds b{color:var(--fg)}.wdnt{font-size:13px;font-weight:700;color:#fff;background:var(--bad);border-radius:999px;padding:1px 8px}.wdx{font-size:12px;font-weight:700;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:1px 8px}
+.wdl{list-style:none;margin:0;padding:6px;display:grid;gap:2px}.wdl button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:46px minmax(0,1fr) 28px auto;gap:6px;width:100%;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:15px}.wdl button:hover{background:var(--sunk)}.wdl button.notab{background:var(--bad-soft)}.wt{font-weight:700;font-variant-numeric:tabular-nums}.wn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wp{text-align:right;font-weight:700}.wtb{font-size:13px;color:var(--muted);white-space:nowrap}.notab .wtb{color:var(--bad);font-weight:700}.wal{color:var(--bad);font-weight:800}.wmore button{color:var(--accent);font-weight:700}.wday .hint{padding:8px 12px;margin:0}.bad{color:var(--bad)}
 .btn.big{min-height:48px;padding:10px 20px;font-size:17px;font-weight:700}
 .gmore{position:relative;align-self:stretch;display:flex}.gmore>.btn{min-height:48px}.gmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:6;display:grid;gap:6px;min-width:220px;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 8px 24px rgb(70 55 25/.15)}.gmenu .btn{justify-content:flex-start;width:100%}
 .svcbar .btn{margin-left:8px;min-height:32px;padding:4px 12px}
@@ -245,7 +258,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 10
 <div id="shell">
 <header class="top"><div class="wrap toprow">
   <div class="brand"><img class="logo" src="/icons/icon-180.png" alt="" width="30" height="30"><b>Langwies</b><span>Reservierungen</span></div>
-  <nav class="views" id="views" aria-label="Ansicht"><a href="#plan" data-v="plan">Tischplan</a><a href="#zeitleiste" data-v="zeitleiste">Zeitleiste</a><a href="#gaeste" data-v="gaeste">Gästeliste</a><a href="#feedback" data-v="feedback" id="navFb">Feedback</a><a href="#einstellungen" data-v="einstellungen">Einstellungen</a></nav>
+  <nav class="views" id="views" aria-label="Ansicht"><a href="#plan" data-v="plan">Tischplan</a><a href="#zeitleiste" data-v="zeitleiste">Zeitleiste</a><a href="#gaeste" data-v="gaeste">Gästeliste</a><a href="#woche" data-v="woche">Woche</a><a href="#feedback" data-v="feedback" id="navFb">Feedback</a><a href="#einstellungen" data-v="einstellungen">Einstellungen</a></nav>
   <span class="clock" id="clock" title="Aktuelle Uhrzeit"></span>
   <div class="when">
     <button class="ib" id="dPrev" aria-label="Vorheriger Tag">‹</button>
@@ -266,7 +279,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 10
     <section class="panel">
       <div class="planbar">
         <div class="legend"><span><i style="background:#E3F4E4;border-color:#3B9A5C"></i>Frei</span><span><i style="background:#FFEDB8;border-color:#D79A00"></i>Gleich reserviert (in 90 Min.)</span><span><i style="background:#E5574B;border-color:#C23E33"></i>Besetzt</span></div>
-        <button id="editBtn" class="btn ghost">Raumplan bearbeiten</button>
+        <span class="erow" style="gap:8px"><button id="fsBtn" class="btn ghost" title="Großer Tischplan ohne Ablenkung">⛶ Vollbild</button><button id="editBtn" class="btn ghost">Raumplan bearbeiten</button></span>
       </div>
       <div class="fig" id="fig"><svg id="plan" class="plan" role="img" aria-label="Raumplan"></svg></div>
       <div id="editor" class="editor" hidden></div>
@@ -288,6 +301,7 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 10
 </div>
 <section id="vTimeline" class="tlw" hidden></section>
 <section id="vGuests" class="guests" hidden></section>
+<section id="vWeek" class="guests week" hidden></section>
 <section id="vFeedback" class="guests" hidden></section>
 <section id="vSettings" class="guests" hidden></section>
 </div>
@@ -298,6 +312,12 @@ fieldset{border:1px solid var(--line);border-radius:var(--r);padding:8px 10px 10
 {
 const $=id=>document.getElementById(id);
 const noTab=r=>(r.status==='ok'||r.status==='da')&&!(r.tables&&r.tables.length);
+const ALRX=/allerg|unverträg|intoler|zöliak|gluten|lakto|lacto|nuss|nüsse|erdnuss|vegan/i;
+const isAllergy=r=>(r.tags||[]).includes('Allergie')||ALRX.test(r.note||'');
+const hrsFor=d=>(SET.specialHours&&SET.specialHours[d])||(SET.hours&&SET.hours[HOL.includes(d)?6:new Date(d+'T12:00').getDay()])||[];
+const ICONS={Kinderstuhl:'👶',Hund:'🐕',Rollstuhl:'♿'};
+const icons=r=>(r.tags||[]).filter(t=>ICONS[t]).map(t=>`<span class="gic" title="${t}" aria-label="${t}">${ICONS[t]}</span>`).join('');
+const allergyHtml=(r,cls)=>isAllergy(r)?`<em class="${cls}">⚠ ALLERGIE${ALRX.test(r.note||'')?': '+esc(r.note):' – bitte beim Gast nachfragen'}</em>`:'';
 const isTab=i=>!!i&&(i.kind==='round'||i.kind==='rect');
 const HEAD='<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta name="theme-color" content="#6B7C3A"><meta name="color-scheme" content="only light">\n<title>Langwies Reservierungen – Team</title>\n<link rel="manifest" href="/manifest.webmanifest">\n<link rel="icon" href="/icons/icon-32.png" sizes="32x32">\n<link rel="apple-touch-icon" href="/icons/icon-180.png">\n';
 const SHELL=$('shell').outerHTML,CSS=$('css').textContent,APP=$('app').textContent;
@@ -393,10 +413,10 @@ function itemSvg(it){
   if(!isTab(it))return`<g class="fx${sel}" ${tf} role="button" aria-label="${esc(it.name)}"><rect width="${it.w}" height="${it.h}" rx="4"/><text x="${it.w/2}" y="${it.h/2}" dy=".35em">${esc(tr(it.name,it.w,.55))}</text></g>`;
   const t=toMin(U.time),r=resAt(it.id,t),n=r?null:nextRes(it.id,t);
   const cls='tb'+(r?' busy':n?' soon':'')+sel;
-  const l2=r?`${r.name} bis ${toT(toMin(r.time)+ +r.dur)}`:n?`ab ${n.time}`:`${it.seats} Plätze`;
+  const rem=r?Math.max(0,toMin(r.time)+ +r.dur-t):0,l2=r?(rem<60?`noch ${rem} Min`:`noch ${Math.floor(rem/60)}:${pad(rem%60)} h`):n?`ab ${n.time}`:`${it.seats} Plätze`;
   const shape=it.kind==='round'?`<ellipse class="top" cx="${it.w/2}" cy="${it.h/2}" rx="${it.w/2}" ry="${it.h/2}"/>`:`<rect class="top" width="${it.w}" height="${it.h}" rx="6"/>`;
   const two=it.h>FS*2.5;
-  const txt=two?`<text class="n" x="${it.w/2}" y="${it.h/2-FS*.2}">${esc(tr(it.name,it.w,.66))}</text><text class="s" x="${it.w/2}" y="${it.h/2+FS*1}">${esc(tr(l2,it.w,.56))}</text>`:`<text class="n" x="${it.w/2}" y="${it.h/2}" dy=".35em">${esc(tr(it.name,it.w,.66))}</text>`;
+  const txt=two?`<text class="n" x="${it.w/2}" y="${it.h/2-FS*.2}">${esc(tr(it.name,it.w,.66))}</text><text class="s" x="${it.w/2}" y="${it.h/2+FS*1}">${esc(tr(l2,it.w,.49))}</text>`:`<text class="n" x="${it.w/2}" y="${it.h/2}" dy=".35em">${esc(tr(it.name,it.w,.66))}</text>`;
   const lab=`Tisch ${it.name}, ${it.seats} Plätze, `+(r?`belegt von ${r.name} ab ${r.time}`:n?`reserviert ab ${n.time}`:'frei');
   return`<g class="${cls}" ${tf} role="button" aria-label="${esc(lab)}">${chairs(it)}${shape}${txt}</g>`;
 }
@@ -439,7 +459,7 @@ function renderList(){
     const now=r.date===U.date&&active(r)&&toMin(r.time)<=t&&t<toMin(r.time)+ +r.dur;
     const end=toT(toMin(r.time)+ +r.dur);
     const tabs=r.tables.length?'Tisch '+r.tables.map(tName).join(', '):'ohne Tisch';
-    return`<li class="${r.status}${now?' now':''}${noTab(r)?' notab':''}${r.room!==U.room?' other':''}"><button data-r="${esc(r.id)}"><span class="rt">${esc(r.time)}<small>${q?esc(new Date(r.date+'T12:00').toLocaleDateString('de-AT')):'bis '+end}</small></span><span class="rb"><b>${esc(r.name)}</b><span class="rm">${r.source==='online'?'<b class="src">Online</b> · ':r.source==='walkin'?'<b class="src walkin">Walk-in</b> · ':''}${esc(r.pers)} Pers. · <strong class="gtab">${esc(tabs)}</strong> · ${esc(rm?rm.name:'–')}${r.phone?' · <span style="white-space:nowrap">'+esc(r.phone)+'</span>':''}</span>${badges(r)}${r.note?`<span class="rn">${esc(r.note)}</span>`:''}</span><span class="st">${STAT[r.status]||''}</span></button></li>`}).join('');
+    return`<li class="${r.status}${now?' now':''}${noTab(r)?' notab':''}${r.room!==U.room?' other':''}"><button data-r="${esc(r.id)}"><span class="rt">${esc(r.time)}<small>${q?esc(new Date(r.date+'T12:00').toLocaleDateString('de-AT')):'bis '+end}</small></span><span class="rb"><b>${esc(r.name)}${icons(r)}</b><span class="rm">${r.source==='online'?'<b class="src">Online</b> · ':r.source==='walkin'?'<b class="src walkin">Walk-in</b> · ':''}${esc(r.pers)} Pers. · <strong class="gtab">${esc(tabs)}</strong> · ${esc(rm?rm.name:'–')}${r.phone?' · <span style="white-space:nowrap">'+esc(r.phone)+'</span>':''}</span>${badges(r)}${allergyHtml(r,'rallergy')}${r.note&&!(isAllergy(r)&&ALRX.test(r.note))?`<span class="rn">${esc(r.note)}</span>`:''}</span><span class="st">${STAT[r.status]||''}</span></button></li>`}).join('');
 }
 function chairEditor(it){if(U.chFor!==it.id){U.chFor=it.id;U.chSel=null}const man=!!it.chairs,L=chairList(it),rm=room(),nm={t:'oben',r:'rechts',b:'unten',l:'links'},pad=50;
   const cnt=k=>L.filter(c=>c.s===k).length,sel=U.chSel!=null&&U.chSel<L.length?U.chSel:null;
@@ -461,7 +481,7 @@ function renderEditor(){
   <div class="erow">${it.kind!=='round'?'<button class="btn ghost" id="iRot">Drehen</button>':''}<button class="btn ghost" id="iDup">Duplizieren</button><button class="btn danger" id="iDel">Entfernen</button></div></div>`:'<p class="hint">Tisch antippen zum Bearbeiten, ziehen zum Verschieben (10-cm-Raster).</p>'}
   <div class="erow end"><button class="btn danger" id="rDel">Raum löschen</button><button class="btn" id="eDone">Fertig</button></div>`;
 }
-function renderAll(){ensure();renderHeader();renderTabs();renderPlan();renderEditor();renderList();renderGuests();renderTimeline()}
+function renderAll(){ensure();renderHeader();renderTabs();renderPlan();renderEditor();renderList();renderGuests();renderTimeline();renderWeek()}
 const fmtIn=m=>m<60?m+' Min.':Math.floor(m/60)+' Std.'+(m%60?' '+(m%60)+' Min.':'');
 const typing=box=>{const a=document.activeElement;return box.contains(a)&&a.matches('input:not([type=checkbox]),textarea')};
 const noteField=()=>`<input class="daynote" data-daynote value="${esc((SET.dayNotes||{})[U.date]||'')}" placeholder="Tagesnotiz fürs Team (z. B. Feier im Stüberl, Küche bis 21 Uhr)" aria-label="Tagesnotiz">`;
@@ -478,16 +498,31 @@ function renderGuests(){const box=$('vGuests');if(!box||box.hidden||typing(box))
   const row=(r,cls)=>{const rm=S.rooms.find(x=>x.id===r.room),tabs=r.tables.length?'Tisch '+r.tables.map(tName).join(', '):'ohne Tisch',lt=isToday&&r.status==='ok'&&toMin(r.time)<nm?' late':'';
     const side=SVC()?'<span></span>':r.status==='wait'?`<span class="gside"><button class="btn" data-seat="${esc(r.id)}">Platzieren</button></span>`:lt&&nm-toMin(r.time)>=15?`<span class="gside"><button class="btn danger" data-ns="${esc(r.id)}" title="Gast ist nicht gekommen">No-Show</button></span>`:'<span></span>';
     const chk=r.status==='wait'?`<span class="gchk" title="Position auf der Warteliste">${waiting.indexOf(r)+1}.</span>`:`<label class="gchk" title="Angekommen abhaken"><input type="checkbox" data-arr="${esc(r.id)}"${r.status==='da'?' checked':''}${r.status==='storno'||r.status==='noshow'?' disabled':''} aria-label="${esc(r.name)} ist angekommen"></label>`;
-    return`<li class="g ${cls}${lt}${noTab(r)?' notab':''}${conflicts(r).length?' conf':''}">${chk}<button class="gbody" data-r="${esc(r.id)}" title="${SVC()?'Service-Zeit: ':'Tippen: bearbeiten · '}Doppelt tippen: angekommen · Gedrückt halten: Tisch ändern"><span class="gt">${esc(r.time)}<span class="gc">${cd(r)}</span></span><span class="gi"><b>${esc(r.name)}</b><span class="gm"><span class="gp">${esc(r.pers)} Pers.</span>${r.source==='online'?'<b class="src">Online</b>':r.source==='walkin'?'<b class="src walkin">Walk-in</b>':''}${r.phone?`<span class="gph">${esc(r.phone)}</span>`:''}</span>${badges(r)}${conflicts(r).length?`<em class="gconf">⚠ Überschneidung: ${conflicts(r).map(x=>`${esc(x.name)} ${esc(x.time)} an Tisch ${esc(x.tables.filter(t=>r.tables.includes(t)).map(tName).join(' + '))}`).join(', ')}</em>`:''}${r.note?`<i>${esc(r.note)}</i>`:''}</span>${r.status==='wait'?'':'<span class="gtb">'}${r.status==='wait'?'':r.tables.length?`<small>Tisch</small><strong>${esc(r.tables.map(tName).join(' + '))}</strong><small>${esc(rm?rm.name:'')}</small>`:'<small>kein</small><strong>Tisch</strong><small>zuweisen</small>'}${r.status==='wait'?'':'</span>'}</button>${side}</li>`};
+    return`<li class="g ${cls}${lt}${noTab(r)?' notab':''}${conflicts(r).length?' conf':''}">${chk}<button class="gbody" data-r="${esc(r.id)}" title="${SVC()?'Service-Zeit: ':'Tippen: bearbeiten · '}Doppelt tippen: angekommen · Gedrückt halten: Tisch ändern"><span class="gt">${esc(r.time)}<span class="gc">${cd(r)}</span></span><span class="gi"><b>${esc(r.name)}${icons(r)}</b><span class="gm"><span class="gp">${esc(r.pers)} Pers.</span>${r.source==='online'?'<b class="src">Online</b>':r.source==='walkin'?'<b class="src walkin">Walk-in</b>':''}${r.phone?`<span class="gph">${esc(r.phone)}</span>`:''}</span>${badges(r)}${conflicts(r).length?`<em class="gconf">⚠ Überschneidung: ${conflicts(r).map(x=>`${esc(x.name)} ${esc(x.time)} an Tisch ${esc(x.tables.filter(t=>r.tables.includes(t)).map(tName).join(' + '))}`).join(', ')}</em>`:''}${allergyHtml(r,'gallergy')}${lt&&r.status==='ok'&&nm-toMin(r.time)>=15?`<em class="glate">⏰ ${nm-toMin(r.time)} Min. zu spät – ${r.phone?'anrufen: '+esc(r.phone)+' oder ':''}No-Show?</em>`:''}${r.note&&!(isAllergy(r)&&ALRX.test(r.note))?`<i>${esc(r.note)}</i>`:''}</span>${r.status==='wait'?'':'<span class="gtb">'}${r.status==='wait'?'':r.tables.length?`<small>Tisch</small><strong>${esc(r.tables.map(tName).join(' + '))}</strong><small>${esc(rm?rm.name:'')}</small>`:'<small>kein</small><strong>Tisch</strong><small>zuweisen</small>'}${r.status==='wait'?'':'</span>'}</button>${side}</li>`};
   const sec=(t,a,cls)=>a.length?`<h2 class="gsec">${t}</h2><ol class="glist">${a.map(r=>row(r,cls)).join('')}</ol>`:'';
   box.innerHTML=`<div class="ghead"><div><h1>Gästeliste</h1><p>${esc(fmtDate(U.date))}${isToday?' · heute':''}</p></div><div class="gstats"><div class="gstat"><small>Erwartet</small><b>${gs(open)}</b></div><div class="gstat"><small>Angekommen</small><b>${gs(here)}</b></div>${waiting.length?`<div class="gstat"><small>Warteliste</small><b>${waiting.length}</b></div>`:''}<button class="btn ghost big" data-walk>Walk-in</button><button class="btn big" id="newRes2">+ Reservierung</button><div class="gmore"><button class="btn ghost" data-more aria-expanded="${U.more?'true':'false'}">Mehr ▾</button>${U.more?`<div class="gmenu" role="menu"><button class="btn ghost" data-voice role="menuitem"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0 0 14 0M12 18v3\"/></svg>Per Sprache</button><button class="btn ghost" data-print role="menuitem">Drucken</button><button class="btn ${SVC()?'svc-on':'ghost'}" data-svc role="menuitem">${SVC()?'Service-Zeit beenden':'Service-Zeit starten'}</button></div>`:''}</div></div></div>${SVC()?'<p class="svcbar"><b>Service-Zeit läuft:</b> Reservierungen sind gesperrt. Doppelt tippen = angekommen · gedrückt halten = Tisch ändern. <button class="btn ghost" data-svc>Beenden</button></p>':''}`
     +noteField()
     +(!day.length?'<div class="gempty">Für diesen Tag gibt es noch keine Reservierungen.</div>':(!open.length&&here.length&&!waiting.length?'<p class="gall">Alle Gäste sind da.</p>':''))
-    +sec('Warteliste',waiting,'wait')+sec(isToday?'Als Nächstes':'Erste Reservierung',next,'next')+sec('Danach',later,'')+sec('Überfällig – noch nicht da',late,'late')+sec('Angekommen',here,'done')+sec('No-Show',ns,'noshow')+sec('Storniert',off,'storno')+KBD;
+    +(()=>{const nt=day.filter(noTab);return nt.length?`<p class="autobar"><b>${nt.length} Reservierung${nt.length>1?'en':''} ohne Tisch</b><button class="btn" data-autoall>Automatisch Tische verteilen</button></p>`:''})()+sec('Warteliste',waiting,'wait')+sec(isToday?'Als Nächstes':'Erste Reservierung',next,'next')+sec('Danach',later,'')+sec('Überfällig – noch nicht da',late,'late')+sec('Angekommen',here,'done')+sec('No-Show',ns,'noshow')+sec('Storniert',off,'storno')+KBD;
 }
+/* Wochenansicht: 7 Tage auf einen Blick */
+function renderWeek(){const box=$('vWeek');if(!box||box.hidden)return;
+  const base=new Date(U.date+'T12:00'),mon=new Date(base);mon.setDate(base.getDate()-((base.getDay()+6)%7));
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);return ymd(d)});
+  const WD=['So','Mo','Di','Mi','Do','Fr','Sa'],tot={r:0,g:0,nt:0};
+  const cards=days.map(d=>{const dt=new Date(d+'T12:00'),rs=S.res.filter(r=>r.date===d&&(active(r)||r.status==='wait')).sort(byTime),g=rs.reduce((a,r)=>a+ +r.pers,0),nt=rs.filter(noTab).length;
+    tot.r+=rs.length;tot.g+=g;tot.nt+=nt;const closed=(SET.closedDays||[]).includes(d),h=hrsFor(d),sp=SET.specialHours&&SET.specialHours[d],hol=HOL.includes(d);
+    return`<section class="wday${d===today()?' today':''}${d===U.date?' sel':''}${closed||!h.length?' closed':''}"><button class="wdh" data-wday="${d}"><span class="wdn">${WD[dt.getDay()]} ${dt.getDate()}.${dt.getMonth()+1}.</span><span class="wds">${closed?'geschlossen':!h.length?'Ruhetag':`${rs.length} Res. · <b>${g} Gäste</b>`}</span>${nt?`<span class="wdnt">${nt} ohne Tisch</span>`:''}${sp?'<span class="wdx">Sonderzeit</span>':hol?'<span class="wdx">Feiertag</span>':''}</button>
+      ${rs.length?`<ol class="wdl">${rs.slice(0,10).map(r=>`<li><button data-r="${esc(r.id)}" class="${noTab(r)?'notab':''}"><span class="wt">${esc(r.time)}</span><span class="wn">${esc(r.name)}${icons(r)}${isAllergy(r)?' <span class="wal">⚠</span>':''}</span><span class="wp">${esc(r.pers)}</span><span class="wtb">${r.status==='wait'?'Warte':r.tables.length?'T '+esc(r.tables.map(tName).join('+')):'–'}</span></button></li>`).join('')}${rs.length>10?`<li class="wmore"><button data-wday="${d}">+ ${rs.length-10} weitere</button></li>`:''}</ol>`:`<p class="hint">${closed||!h.length?'':'Noch keine Reservierungen'}</p>`}</section>`}).join('');
+  const f=x=>new Date(x+'T12:00').toLocaleDateString('de-AT',{day:'numeric',month:'short'});
+  box.innerHTML=`<div class="ghead"><div><h1>Woche</h1><p>${f(days[0])} – ${f(days[6])} · ${tot.r} Reservierungen · ${tot.g} Gäste${tot.nt?` · <b class="bad">${tot.nt} ohne Tisch</b>`:''}</p></div><div class="gstats"><button class="btn ghost big" data-wk="-7">‹ Vorige</button><button class="btn ghost big" data-wk="0">Diese Woche</button><button class="btn ghost big" data-wk="7">Nächste ›</button></div></div>
+  <p class="hint">Auf einen Tag tippen, um ihn in der Gästeliste zu öffnen. Auf eine Reservierung tippen, um sie zu bearbeiten.</p><div class="wgrid">${cards}</div>`}
+$('vWeek').addEventListener('click',e=>{const w=e.target.closest('[data-wk]');if(w){const n=+w.dataset.wk;if(!n)U.date=today();else{const d=new Date(U.date+'T12:00');d.setDate(d.getDate()+n);U.date=ymd(d)}U.live=U.date===today();persistUI();return renderAll()}
+  const dd=e.target.closest('[data-wday]');if(dd){U.date=dd.dataset.wday;U.live=U.date===today();location.hash='gaeste';return}
+  const b=e.target.closest('[data-r]');if(b){const r=S.res.find(x=>x.id===b.dataset.r);if(r)openRes(r)}});
 /* Zeitleiste: jeder Tisch eine Zeile, Reservierungen als Balken */
 function renderTimeline(){const box=$('vTimeline');if(!box||box.hidden||typing(box))return;
-  const wd=HOL.includes(U.date)?6:new Date(U.date+'T12:00').getDay(),hrs=(SET.hours&&SET.hours[wd])||[],rs=S.res.filter(r=>r.date===U.date&&active(r));
+  const hrs=hrsFor(U.date),rs=S.res.filter(r=>r.date===U.date&&active(r));
   let h0=hrs.length?Math.min(...hrs.map(p=>toMin(p[0]))):660,h1=hrs.length?Math.max(...hrs.map(p=>toMin(p[1]))):1380;
   for(const r of rs){h0=Math.min(h0,toMin(r.time));h1=Math.max(h1,toMin(r.time)+ +r.dur)}
   h0=Math.floor(h0/60)*60;h1=Math.min(1440,Math.max(h0+240,Math.ceil(h1/60)*60));const span=h1-h0,pc=m=>((clamp(m,h0,h1)-h0)/span*100).toFixed(3)+'%';
@@ -498,10 +533,12 @@ function renderTimeline(){const box=$('vTimeline');if(!box||box.hidden||typing(b
       const bars=mine.map(r=>{const a=toMin(r.time),b=a+ +r.dur,cl=mine.some(x=>x!==r&&toMin(x.time)<b&&a<toMin(x.time)+ +x.dur);
         return`<button class="tlbar ${r.status}${cl?' clash':''}" data-r="${esc(r.id)}" style="left:${pc(a)};width:calc(${pc(b)} - ${pc(a)} - 2px)" title="${esc(r.time+'–'+toT(b)+' · '+r.name+' · '+r.pers+' Pers.'+(r.note?' · '+r.note:''))}"><b>${esc(r.name)}</b>${esc(r.time)} · ${esc(r.pers)} P.</button>`}).join('');
       return`<div class="tllab"><b>${esc(t.name)}</b><small>${t.seats} Plätze</small></div><div class="tltr" data-tt="${esc(t.id)}" data-room="${esc(rm.id)}" aria-label="Tisch ${esc(t.name)}">${bars}${nowL}</div>`}).join('')}).join('');
-  const loose=rs.filter(r=>!r.tables.length).sort(byTime);
+  const loose=rs.filter(r=>!r.tables.length).sort(byTime),lanes=[];
+  for(const r of loose){const a=toMin(r.time);let L=lanes.find(l=>l.end<=a);if(!L){L={end:0,items:[]};lanes.push(L)}L.items.push(r);L.end=a+ +r.dur}
+  const looseRows=lanes.length?`<div class="tlroom tlno">Ohne Tisch – bitte zuteilen</div>`+lanes.map((L,i)=>`<div class="tllab tlnol"><b>${i?'':'Kein Tisch'}</b><small>${i?'':loose.length+' Res.'}</small></div><div class="tltr tlnot">${L.items.map(r=>{const a=toMin(r.time),b=a+ +r.dur;return`<button class="tlbar ${r.status} notab" data-r="${esc(r.id)}" style="left:${pc(a)};width:calc(${pc(b)} - ${pc(a)} - 2px)" title="${esc(r.time+'–'+toT(b)+' · '+r.name+' · '+r.pers+' Pers.')}"><b>${esc(r.name)}</b>${esc(r.time)} · ${esc(r.pers)} P.</button>`}).join('')}${nowL}</div>`).join(''):'';
   box.innerHTML=`<div class="ghead"><div><h1>Zeitleiste</h1><p>${esc(fmtDate(U.date))}${isToday?' · heute':''} · Auf eine freie Stelle tippen, um dort zu reservieren.</p></div><div class="gstats"><button class="btn ghost" data-walk>Walk-in</button><button class="btn" data-new>+ Reservierung</button></div></div>`
-    +noteField()+`<div class="tlscroll"><div class="tlg" style="--hw:${(60/span*100).toFixed(4)}%"><div class="tllab" style="height:28px"></div><div class="tlh">${hours.join('')}</div>${rows||'<p class="hint" style="grid-column:1/-1;padding:16px">Noch keine Tische angelegt – im Tischplan auf „Raumplan bearbeiten“ tippen.</p>'}</div></div>`
-    +(loose.length?`<div class="tlfree"><span class="hint">Ohne Tisch:</span>${loose.map(r=>`<button class="btn ghost" data-r="${esc(r.id)}">${esc(r.time)} · ${esc(r.name)} · ${esc(r.pers)} P.</button>`).join('')}</div>`:'')+KBD;
+    +noteField()+`<div class="tlscroll"><div class="tlg" style="--hw:${(60/span*100).toFixed(4)}%"><div class="tllab" style="height:28px"></div><div class="tlh">${hours.join('')}</div>${looseRows}${rows||'<p class="hint" style="grid-column:1/-1;padding:16px">Noch keine Tische angelegt – im Tischplan auf „Raumplan bearbeiten“ tippen.</p>'}</div></div>`
+    +KBD;
   const sc=box.querySelector('.tlscroll');if(sc&&isToday&&!box.dataset.scrolled){box.dataset.scrolled=1;sc.scrollLeft=Math.max(0,(nm-h0-60)/span*sc.scrollWidth)}
 }
 $('vTimeline').addEventListener('click',e=>{if(e.target.closest('[data-walk]'))return openWalkin();if(e.target.closest('[data-new]'))return openRes({});
@@ -511,10 +548,10 @@ $('vTimeline').addEventListener('click',e=>{if(e.target.closest('[data-walk]'))r
   const m=clamp(Math.floor((h0+(e.clientX-box.left)/box.width*(h1-h0))/15)*15,0,1425);
   openRes({room:tr.dataset.room,tables:[tr.dataset.tt],time:toT(m),date:U.date})});
 if(!FBON){const a=document.getElementById('navFb');if(a)a.remove()}
-const VIEWS={plan:'vPlan',zeitleiste:'vTimeline',gaeste:'vGuests',feedback:'vFeedback',einstellungen:'vSettings'};
+const VIEWS={plan:'vPlan',zeitleiste:'vTimeline',gaeste:'vGuests',woche:'vWeek',feedback:'vFeedback',einstellungen:'vSettings'};
 function setView(v){U.view=VIEWS[v]&&(FBON||v!=='feedback')?v:'plan';for(const[k,id]of Object.entries(VIEWS))$(id).hidden=k!==U.view;
   document.querySelectorAll('#views a').forEach(a=>{if(a.dataset.v===U.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  persistUI();if(U.view==='gaeste')renderGuests();else if(U.view==='zeitleiste'){delete $('vTimeline').dataset.scrolled;renderTimeline()}else if(U.view==='feedback')renderFeedback();else if(U.view==='einstellungen')renderSettings();else renderPlan()}
+  persistUI();if(U.view==='woche')renderWeek();else if(U.view==='gaeste')renderGuests();else if(U.view==='zeitleiste'){delete $('vTimeline').dataset.scrolled;renderTimeline()}else if(U.view==='feedback')renderFeedback();else if(U.view==='einstellungen')renderSettings();else renderPlan()}
 window.addEventListener('hashchange',()=>setView(location.hash.slice(1)));
 /* Status ändern mit „Rückgängig“ */
 function setStatus(r,st,msg){const old=r.status;r.status=st;save();renderAll();toast(msg,()=>{const x=S.res.find(y=>y.id===r.id);if(x){x.status=old;save();renderAll()}})}
@@ -524,6 +561,7 @@ const SVC=()=>!!SET.service;
 $('vGuests').addEventListener('click',e=>{if(e.target.closest('[data-more]')){U.more=!U.more;return renderGuests()}
   if(U.more){U.more=false;renderGuests()}
   if(e.target.closest('[data-svc]')){SET={...SET,service:!SET.service};save();renderGuests();return toast(SET.service?'Service-Zeit an – Reservierungen sind gesperrt':'Service-Zeit aus')}
+  if(e.target.closest('[data-autoall]'))return autoAssign(U.date);
   if(e.target.closest('#newRes2'))return openRes({});if(e.target.closest('[data-voice]'))return openVoice();
   if(e.target.closest('[data-walk]'))return openWalkin();if(e.target.closest('[data-print]'))return window.print();
   const ns=!SVC()&&e.target.closest('[data-ns]');if(ns){const r=S.res.find(x=>x.id===ns.dataset.ns);if(r)setStatus(r,'noshow',`${r.name} als No-Show markiert – Tisch ist wieder frei`);return}
@@ -575,6 +613,11 @@ $('modal').addEventListener('click',e=>{if(!TS||M)return;if(e.target.id==='modal
   if(e.target.id!=='tsSave'||!TS.tables.length)return;const r=S.res.find(x=>x.id===TS.id);if(!r){TS=null;return closeModal()}
   const old={room:r.room,tables:[...r.tables],status:r.status,time:r.time,date:r.date};r.room=TS.room;r.tables=[...TS.tables];if(r.status==='wait'){r.status='da';r.date=today();r.time=toT(nowMin())}const bumped=bumpOthers(r);TS=null;closeModal();save();renderAll();
   toast(`${r.name}: jetzt Tisch ${r.tables.map(tName).join(' + ')}`+(bumped.length?` – ${bumpMsg(bumped)} braucht einen neuen Tisch!`:''),()=>{const x=S.res.find(y=>y.id===r.id);if(x){Object.assign(x,old);unbump(bumped);save();renderAll()}})});
+function autoAssign(date){const list=S.res.filter(r=>r.date===date&&noTab(r)).sort(byTime),old=[];let ok=0;
+  for(const r of list){const o=suggest(r.date,r.time,r.dur,r.pers,r.room||U.room,r.id)[0];if(!o)continue;old.push({id:r.id,room:r.room,tables:[...r.tables]});r.room=o.room;r.tables=o.tables;ok++}
+  if(!ok)return toast('Für keine der Reservierungen ist gerade ein passender Tisch frei.');
+  save();renderAll();const miss=list.length-ok;
+  toast(`${ok} Reservierung${ok>1?'en':''} automatisch verteilt${miss?` – ${miss} ohne passenden Tisch, bitte selbst zuteilen`:''}`,()=>{for(const b of old){const x=S.res.find(y=>y.id===b.id);if(x){x.room=b.room;x.tables=b.tables}}save();renderAll()})}
 function seatWaiting(r){const t=toT(nowMin()),o=suggest(today(),t,r.dur,r.pers,U.room,r.id)[0];
   if(!o)return toast(`Gerade ist kein Tisch für ${r.pers} Personen frei.`);
   openRes({...r,status:'da',time:t,date:today(),room:o.room,tables:o.tables})}
@@ -697,17 +740,42 @@ $('time').onchange=e=>{if(e.target.value){U.time=e.target.value;U.live=false;per
 $('slider').oninput=e=>{U.time=toT(+e.target.value);U.live=false;renderHeader();renderPlan();renderList();persistUI()};
 $('q').oninput=e=>{U.q=e.target.value;renderList()};
 $('newRes').onclick=()=>openRes({});
+$('fsBtn').onclick=()=>{const on=!document.body.classList.contains('bigplan'),de=document.documentElement;
+  document.body.classList.toggle('bigplan',on);$('fsBtn').textContent=on?'✕ Vollbild beenden':'⛶ Vollbild';
+  try{if(on){(de.requestFullscreen||de.webkitRequestFullscreen||(()=>{})).call(de)}else if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}}catch(_){}
+  renderPlan()};
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement)&&document.body.classList.contains('bigplan')){document.body.classList.remove('bigplan');$('fsBtn').textContent='⛶ Vollbild';renderPlan()}}));
 $('editBtn').onclick=()=>{U.edit=!U.edit;U.sel=null;persistUI();renderAll()};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='addRoom'){const r={id:'r'+uid(),name:'Neuer Raum',w:800,h:500,items:[]};S.rooms.push(r);U.room=r.id;U.edit=true;U.sel=null;save();renderAll();const n=$('rName');if(n){n.focus();n.select()}return}
   U.room=b.dataset.room;U.sel=null;persistUI();renderAll()};
-$('list').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=S.res.find(x=>x.id===b.dataset.r);if(!r)return;
+let LD=null,ldDone=0;
+$('list').addEventListener('pointerdown',e=>{if(U.edit||e.button>0)return;const b=e.target.closest('button[data-r]');if(!b)return;LD={id:b.dataset.r,x:e.clientX,y:e.clientY,el:null,over:null}});
+function ldOver(x,y){const el=document.elementFromPoint(x,y),g=el&&el.closest&&el.closest('#plan g[data-id]');const it=g&&item(g.dataset.id);return isTab(it)?g:null}
+document.addEventListener('pointermove',e=>{if(!LD)return;
+  if(!LD.el){if(Math.hypot(e.clientX-LD.x,e.clientY-LD.y)<10)return;const r=S.res.find(x=>x.id===LD.id);if(!r||!active(r)){LD=null;return}
+    LD.el=document.createElement('div');LD.el.className='ldghost';LD.el.textContent=`${r.name} · ${r.pers} P. → auf Tisch ziehen`;document.body.appendChild(LD.el);document.body.classList.add('ldrag')}
+  LD.el.style.left=e.clientX+'px';LD.el.style.top=e.clientY+'px';const g=ldOver(e.clientX,e.clientY);
+  if(g!==LD.over){if(LD.over)LD.over.classList.remove('drop');if(g)g.classList.add('drop');LD.over=g}});
+function ldEnd(e,cancel){if(!LD)return;const d=LD;LD=null;if(!d.el)return;d.el.remove();document.body.classList.remove('ldrag');if(d.over)d.over.classList.remove('drop');ldDone=Date.now();
+  if(cancel||!d.over)return;const r=S.res.find(x=>x.id===d.id),tid=d.over.dataset.id;if(!r)return;
+  const old={room:r.room,tables:[...r.tables]};r.room=U.room;r.tables=[tid];const bumped=bumpOthers(r);save();renderAll();
+  toast(`${r.name}: jetzt Tisch ${tName(tid)}`+(bumped.length?` – ${bumpMsg(bumped)} braucht einen neuen Tisch!`:''),()=>{const x=S.res.find(y=>y.id===r.id);if(x){x.room=old.room;x.tables=old.tables;unbump(bumped);save();renderAll()}})}
+document.addEventListener('pointerup',e=>ldEnd(e,false));document.addEventListener('pointercancel',e=>ldEnd(e,true));
+$('list').onclick=e=>{if(Date.now()-ldDone<500)return;const b=e.target.closest('[data-r]');if(!b)return;const r=S.res.find(x=>x.id===b.dataset.r);if(!r)return;
   U.room=r.room;U.date=r.date;U.time=r.time;U.live=false;renderAll();openRes(r)};
 
 /* Plan: antippen, ziehen */
 const svg=$('plan');let drag=null;
 const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
-function tapItem(id){const it=item(id);if(!it||!isTab(it))return;const r=resAt(it.id,toMin(U.time));openRes(r||{tables:[it.id],room:U.room})}
+function tapItem(id){const it=item(id);if(!it||!isTab(it))return;
+  const list=S.res.filter(r=>r.date===U.date&&r.tables.includes(id)&&r.status!=='storno').sort(byTime),t=toMin(U.time),cur=resAt(id,t);
+  msg(`<div class="mh"><h2>Tisch ${esc(it.name)} · ${it.seats} Plätze</h2><button type="button" class="ib" data-x aria-label="Schließen">×</button></div>
+  <p class="hint" style="margin:0 0 8px">${esc(fmtDate(U.date))}${cur?` · jetzt besetzt von <b>${esc(cur.name)}</b>, noch ${fmtIn(Math.max(0,toMin(cur.time)+ +cur.dur-t))}`:' · gerade frei'}</p>
+  ${list.length?`<ol class="tdl">${list.map(r=>`<li><button type="button" class="tdr${r===cur?' cur':''}${r.status==='noshow'?' ns':''}" data-tdr="${esc(r.id)}"><span class="tdt">${esc(r.time)}–${toT(toMin(r.time)+ +r.dur)}</span><span><b>${esc(r.name)}</b>${icons(r)} · ${esc(r.pers)} Pers.${r.status==='da'?' · <span class="ok">angekommen</span>':r.status==='noshow'?' · No-Show':''}</span></button></li>`).join('')}</ol>`:'<p>An diesem Tag gibt es an diesem Tisch noch keine Reservierung.</p>'}
+  <div class="mf"><button type="button" class="btn ghost" data-x>Schließen</button><span class="sp"></span><button type="button" class="btn" data-tdnew="${esc(id)}">+ Reservierung an Tisch ${esc(it.name)}</button></div>`)}
+$('modal').addEventListener('click',e=>{const a=e.target.closest('[data-tdr]');if(a){const r=S.res.find(x=>x.id===a.dataset.tdr);closeModal();if(r)openRes(r);return}
+  const n=e.target.closest('[data-tdnew]');if(n){const id=n.dataset.tdnew;closeModal();openRes({tables:[id],room:U.room})}});
 svg.addEventListener('pointerdown',e=>{if(!U.edit)return;const g=e.target.closest('g[data-id]');
   if(!g){U.sel=null;renderPlan();renderEditor();return}
   const it=item(g.dataset.id),p=pt(e);U.sel=it.id;drag={it,dx:p.x-it.x,dy:p.y-it.y,moved:false};
@@ -719,7 +787,7 @@ const endDrag=()=>{if(drag&&drag.moved)save();drag=null};
 svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
 svg.addEventListener('click',e=>{if(U.edit)return;const g=e.target.closest('g[data-id]');if(g)tapItem(g.dataset.id)});
 svg.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('g[data-id]');if(!g||!(e.key==='Enter'||e.key===' '))return;e.preventDefault();
-  if(U.edit){U.sel=g.dataset.id;renderPlan();renderEditor()}else tapItem(g.dataset.id)});
+  if(U.edit){U.sel=g.dataset.id;renderPlan();renderEditor()}else if(Date.now()-ldDone>500)tapItem(g.dataset.id)});
 const ro=new ResizeObserver(()=>renderPlan());ro.observe($('fig'));
 
 /* Raumplan-Editor */
@@ -890,7 +958,10 @@ Regeln: Nichts erfinden. Uhrzeiten wie "halb acht" oder "um 7" sind im Restauran
 }
 /* ---------- Server-Sync: alle Geräte sehen dieselben Daten ---------- */
 const SYNC={ok:'Gespeichert · auf allen Geräten',saving:'Speichert …',err:'Keine Verbindung – wird erneut versucht',off:'Offline – Änderungen werden nachgeholt',wait:''};
-const setSync=k=>{$('sync').textContent=SYNC[k]||''};
+const setSync=k=>{$('sync').textContent=SYNC[k]||'';let b=$('netbar');
+  if(!b){b=document.createElement('div');b.id='netbar';b.className='netbar';b.setAttribute('role','alert');b.hidden=true;const h=document.querySelector('header.top');if(h)h.after(b);else document.body.prepend(b)}
+  const bad=k==='err'||k==='off';b.hidden=!bad;if(bad)b.innerHTML=`<b>⚠ Keine Verbindung zum Server.</b> ${k==='off'?'Das Internet ist weg.':'Der Server antwortet gerade nicht.'} Deine Änderungen sind noch <b>nicht gespeichert</b> – die App versucht es automatisch weiter. Bitte Seite nicht schließen.`};
+window.addEventListener('offline',()=>setSync('off'));window.addEventListener('online',()=>{setSync('saving');push()});
 let SNAP=new Map(),ROOMSNAP='',SETSNAP='',syncing=false,again=false,failN=0;const pendMail=new Set();
 function snapAll(){SNAP=new Map(S.res.map(r=>[r.id,JSON.stringify(r)]));ROOMSNAP=JSON.stringify(S.rooms);SETSNAP=JSON.stringify(SET)}
 function save(){edited=true;persistUI();setSync('saving');clearTimeout(timer);timer=setTimeout(push,350)}
@@ -919,7 +990,7 @@ function applyChanges(d){if(!d)return;
   if(d.settings&&JSON.stringify(SET)===SETSNAP){SET=d.settings;SETSNAP=JSON.stringify(SET);ch=true}
   for(const f of d.fb||[]){const i=FB.findIndex(x=>x.id===f.id);if(i>=0)FB[i]=f;else FB.push(f);ch=true}
   SYNCV=d.ver;if(ch)renderSoft(roomsCh)}
-function renderSoft(full){ensure();renderHeader();renderTabs();renderPlan();if(full&&!U.edit)renderEditor();renderList();renderGuests();renderTimeline();renderFeedback();if(full&&U.view!=='einstellungen')renderSettings()}
+function renderSoft(full){ensure();renderHeader();renderTabs();renderPlan();if(full&&!U.edit)renderEditor();renderList();renderGuests();renderTimeline();renderWeek();renderFeedback();if(full&&U.view!=='einstellungen')renderSettings()}
 async function poll(){if(syncing||document.hidden)return;
   try{const rep=await fetch('/api/changes?since='+SYNCV+'&boot='+encodeURIComponent(BOOTID));if(rep.status===401){location.href='/login';return}
     if(rep.ok){applyChanges(await rep.json());if(!syncing&&$('sync').textContent!==SYNC.saving)setSync('ok')}}catch(e){setSync('off')}}
@@ -965,7 +1036,10 @@ function renderSettings(){const box=$('vSettings');if(!box)return;const s=SET,ur
   <section class="sbox"><h2>Öffnungszeiten</h2><p class="hint">Mehrere Zeiten mit Komma trennen, z. B. „11:30–14:00, 17:30–22:00“. Leer = Ruhetag.</p>
     <div class="hgrid">${[1,2,3,4,5,6,0].map(d=>`<label>${WDN[d]}<input name="h${d}" value="${esc(hrsTxt(s.hours&&s.hours[d]))}" placeholder="Ruhetag"></label>`).join('')}</div>
     <label>Geschlossene Tage (Urlaub, Feiertage, geschlossene Gesellschaft)<span class="erow"><input type="date" id="cdIn" style="max-width:200px"><button type="button" class="btn ghost" id="cdAdd">Hinzufügen</button></span></label>
+    <label>Betriebsurlaub (alle Tage von – bis werden geschlossen)<span class="erow"><input type="date" id="vacFrom" style="max-width:180px"><span>bis</span><input type="date" id="vacTo" style="max-width:180px"><button type="button" class="btn ghost" id="vacAdd">Urlaub eintragen</button></span></label>
     <div class="erow" id="cdList">${(s.closedDays||[]).filter(d=>d>=today()).sort().map(d=>`<span class="pill">${esc(new Date(d+'T12:00').toLocaleDateString('de-AT',{weekday:'short',day:'numeric',month:'short',year:'numeric'}))}<button type="button" data-cd="${esc(d)}" aria-label="Entfernen">×</button></span>`).join('')||'<span class="hint">Keine</span>'}</div>
+    <label>Sonderöffnungszeit für einen Tag (z. B. Silvester 18:00–23:00)<span class="erow"><input type="date" id="spDate" style="max-width:180px"><input id="spHrs" placeholder="18:00–23:00" style="max-width:180px"><button type="button" class="btn ghost" id="spAdd">Hinzufügen</button></span></label>
+    <div class="erow" id="spList">${Object.entries(s.specialHours||{}).filter(([d])=>d>=today()).sort().map(([d,h])=>`<span class="pill">${esc(new Date(d+'T12:00').toLocaleDateString('de-AT',{weekday:'short',day:'numeric',month:'short'}))}: ${esc(hrsTxt(h)||'zu')}<button type="button" data-sp="${esc(d)}" aria-label="Entfernen">×</button></span>`).join('')||'<span class="hint">Keine</span>'}</div>
   </section>
   <section class="sbox"><h2>Betrieb & Kontakt</h2>
     <div class="g3"><label>Name<input name="name" value="${esc(s.name)}"></label><label>Telefon<input name="phone" type="tel" value="${esc(s.phone)}"></label><label>Adresse<input name="address" value="${esc(s.address)}"></label></div>
@@ -985,6 +1059,12 @@ function renderSettings(){const box=$('vSettings');if(!box)return;const s=SET,ur
 let CD=null;
 $('vSettings').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='copyLink'){try{await navigator.clipboard.writeText($('blink').value);b.textContent='Kopiert'}catch(x){$('blink').select()}setTimeout(()=>{b.textContent='Kopieren'},1800)}
+  if(b.id==='vacAdd'){const a=$('vacFrom').value,z=$('vacTo').value||a;if(!a)return toast('Bitte ein Startdatum wählen.');const d=new Date(a+'T12:00'),e2=new Date(z+'T12:00'),add=[];
+    if(e2<d)return toast('Das Ende liegt vor dem Anfang.');while(d<=e2&&add.length<120){add.push(ymd(d));d.setDate(d.getDate()+1)}
+    SET.closedDays=[...new Set([...(SET.closedDays||[]),...add])].sort();save();renderSettings();toast(`Betriebsurlaub eingetragen: ${add.length} Tag${add.length>1?'e':''} geschlossen`)}
+  if(b.id==='spAdd'){const d=$('spDate').value,h=parseHrs($('spHrs').value);if(!d)return toast('Bitte ein Datum wählen.');if(!h.length)return toast('Zeit nicht verstanden – z. B. 18:00–23:00');
+    SET.specialHours={...(SET.specialHours||{}),[d]:h};SET.closedDays=(SET.closedDays||[]).filter(x=>x!==d);save();renderSettings();toast('Sonderöffnungszeit gespeichert')}
+  if(b.dataset.sp){const o={...(SET.specialHours||{})};delete o[b.dataset.sp];SET.specialHours=o;save();renderSettings()}
   if(b.id==='cdAdd'){const v=$('cdIn').value;if(v&&!SET.closedDays.includes(v)){SET.closedDays=[...SET.closedDays,v];save();renderSettings()}}
   if(b.dataset.cd){SET.closedDays=SET.closedDays.filter(d=>d!==b.dataset.cd);save();renderSettings()}
   if(b.id==='testMail'){$('tmOut').textContent='Sendet …';try{const r=await fetch('/api/testmail',{method:'POST'}),j=await r.json();$('tmOut').textContent=r.ok?'Gesendet an '+j.to:j.error}catch(x){$('tmOut').textContent='Keine Verbindung'}}});

@@ -47,7 +47,7 @@ function holidaysOf(y) {
   holidayCache.set(y, set); return set;
 }
 const isHoliday = date => holidaysOf(+String(date).slice(0, 4)).has(date);
-function hoursOn(date, s = DB.settings) { return (isHoliday(date) ? s.hours[6] : s.hours[new Date(date + 'T12:00').getDay()]) || []; }
+function hoursOn(date, s = DB.settings) { const sp = s.specialHours && s.specialHours[date]; if (Array.isArray(sp)) return sp; return (isHoliday(date) ? s.hours[6] : s.hours[new Date(date + 'T12:00').getDay()]) || []; }
 function holidayList() { const y = new Date().getFullYear(); return [y - 1, y, y + 1, y + 2].flatMap(v => [...holidaysOf(v)]).sort(); }
 const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
 const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
@@ -190,6 +190,11 @@ function cleanChairs(c) {
   for (const k of ['n', 't', 'r', 'b', 'l']) if (c[k] != null) o[k] = n(k);
   return Object.keys(o).length ? o : null;
 }
+function cleanSpecial(o) {
+  const out = {}; if (!o || typeof o !== 'object') return out;
+  for (const [d, h] of Object.entries(o).slice(0, 400)) if (isDate(d) && Array.isArray(h)) out[d] = h.filter(p => Array.isArray(p) && isTime(p[0]) && isTime(p[1])).slice(0, 4).map(p => [p[0], p[1]]);
+  return out;
+}
 function cleanHours(h) {
   const out = {};
   for (let d = 0; d < 7; d++) out[d] = (Array.isArray(h && h[d]) ? h[d] : []).filter(p => Array.isArray(p) && isTime(p[0]) && isTime(p[1])).slice(0, 4).map(p => [p[0], p[1]]);
@@ -206,7 +211,7 @@ function cleanSettings(s) {
     onlineRooms: (Array.isArray(s.onlineRooms) ? s.onlineRooms : []).map(x => str(x, 30)).slice(0, 30), guestNote: str(s.guestNote, 600),
     privacyUrl: /^https:\/\//.test(s.privacyUrl || '') ? str(s.privacyUrl, 300) : '', imprintUrl: /^https:\/\//.test(s.imprintUrl || '') ? str(s.imprintUrl, 300) : '',
     mailConfirm: b(s.mailConfirm), mailReminder: b(s.mailReminder), reminderHours: clamp(Math.round(+s.reminderHours || 24), 1, 168),
-    service: b(s.service), mailFeedback: b(s.mailFeedback), feedbackDelayMin: clamp(Math.round(+s.feedbackDelayMin || 60), 0, 2880),
+    specialHours: cleanSpecial(s.specialHours), service: b(s.service), mailFeedback: b(s.mailFeedback), feedbackDelayMin: clamp(Math.round(+s.feedbackDelayMin || 60), 0, 2880),
     dayNotes: cleanNotes(s.dayNotes)
   };
 }
@@ -381,7 +386,7 @@ function changesSince(since, boot) {
 }
 function publicInfo() {
   const s = DB.settings;
-  return { name: s.name, phone: s.phone, address: s.address, online: s.online, maxPers: s.maxPers, daysAhead: s.daysAhead, guestNote: s.guestNote, privacyUrl: s.privacyUrl, imprintUrl: s.imprintUrl, hours: s.hours, closedDays: s.closedDays, holidays: holidayList(), today: today() };
+  return { name: s.name, phone: s.phone, address: s.address, online: s.online, maxPers: s.maxPers, daysAhead: s.daysAhead, guestNote: s.guestNote, privacyUrl: s.privacyUrl, imprintUrl: s.imprintUrl, hours: s.hours, specialHours: s.specialHours || {}, closedDays: s.closedDays, holidays: holidayList(), today: today() };
 }
 
 /* Einfache Seiten (Verwalten, Feedback, Login) im Langwies-Stil */
