@@ -111,7 +111,9 @@ label.cb input{width:20px;height:20px;accent-color:var(--accent);flex:none;margi
 .legend{display:flex;gap:16px;font-size:14px;font-weight:600;color:var(--fg);flex-wrap:wrap}
 .legend span{display:flex;align-items:center;gap:6px}
 .legend i{display:inline-block;width:18px;height:18px;border-radius:5px;border:2px solid var(--tbs)}
-.fig svg{display:block;width:100%;height:auto;max-height:72vh;user-select:none}
+.fig{scroll-margin-top:8px}@media(max-height:520px){header.top{position:static}}
+.fig svg{display:block;width:100%;height:auto;max-height:max(260px,calc(100dvh - 300px));user-select:none;margin-inline:auto}
+body.bigplan .fig svg{max-height:max(300px,calc(100dvh - 190px))}
 .plan .floor{fill:var(--floor)}.plan .wall{fill:none;stroke:var(--tbs);stroke-width:5}
 .plan .gl{stroke:var(--gl);stroke-width:1.5}
 .plan .ch{fill:var(--ch)}
@@ -213,7 +215,7 @@ body.bigplan .load,body.bigplan .timebar{display:none}@media(min-width:900px){bo
 .mf{display:flex;gap:8px;flex-wrap:wrap}.mf .sp{flex:1}
 .note{font-size:12px;color:var(--muted);margin:8px 0 0}.note:empty{display:none}
 @media(max-width:960px){.main{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.g3,.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fig{overflow-x:auto;margin-inline:-14px;padding-inline:14px}.fig svg{min-width:620px;max-height:none}
+@media(max-width:600px){.g3,.g4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fig{margin-inline:-8px}.planbar{gap:6px}.legend{font-size:12px;gap:8px}.legend i{width:13px;height:13px}.planbar .btn{min-height:34px;padding:5px 10px;font-size:13px}.fig svg{max-height:max(240px,calc(100dvh - 330px))}
   .list button{grid-template-columns:52px minmax(0,1fr)}.list .st{grid-column:2;justify-self:start}.when{width:100%;flex-wrap:nowrap}.when input[type=date]{flex:1 1 120px}.when input[type=time]{flex:0 0 96px}.when .chip{padding:0 10px}.sync{margin-left:0;width:100%}}
 @media(prefers-reduced-motion:no-preference){.plan .tb .top{transition:fill .25s}}
 /* Neu: Tags, Stammgast, Warteliste, No-Show, Zeitleiste, Tagesnotiz, Rückgängig */
@@ -424,7 +426,8 @@ function renderPlan(){
   const rm=room(),svg=$('plan');svg.classList.toggle('editing',U.edit);
   if(!rm){svg.innerHTML='';svg.removeAttribute('viewBox');return}
   svg.setAttribute('viewBox',`-30 -30 ${rm.w+60} ${rm.h+60}`);
-  FS=Math.min(14*(rm.w+60)/Math.max(svg.clientWidth||700,200),44);svg.style.fontSize=FS+'px';
+  const top=svg.getBoundingClientRect().top+scrollY,avail=innerHeight<520?innerHeight-20:Math.max(220,innerHeight-top-14);if(svg.style.maxHeight!==avail+'px')svg.style.maxHeight=avail+'px';
+  const sc=Math.min((svg.clientWidth||700)/(rm.w+60),(svg.clientHeight||9999)/(rm.h+60))||1;FS=Math.min(Math.max(14/Math.max(sc,.05),10),60);svg.style.fontSize=FS+'px';
   svg.innerHTML=`<defs><pattern id="gp" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" class="gl"/></pattern></defs><rect class="floor" width="${rm.w}" height="${rm.h}" rx="6"/><rect width="${rm.w}" height="${rm.h}" fill="url(#gp)"/>`+rm.items.map(itemSvg).join('')+`<rect class="wall" width="${rm.w}" height="${rm.h}" rx="6" pointer-events="none"/>`;
 }
 function renderTabs(){
@@ -552,7 +555,7 @@ const VIEWS={plan:'vPlan',zeitleiste:'vTimeline',gaeste:'vGuests',woche:'vWeek',
 function setView(v){U.view=VIEWS[v]&&(FBON||v!=='feedback')?v:'plan';for(const[k,id]of Object.entries(VIEWS))$(id).hidden=k!==U.view;
   document.querySelectorAll('#views a').forEach(a=>{if(a.dataset.v===U.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   persistUI();if(U.view==='woche')renderWeek();else if(U.view==='gaeste')renderGuests();else if(U.view==='zeitleiste'){delete $('vTimeline').dataset.scrolled;renderTimeline()}else if(U.view==='feedback')renderFeedback();else if(U.view==='einstellungen')renderSettings();else renderPlan()}
-window.addEventListener('hashchange',()=>setView(location.hash.slice(1)));
+window.addEventListener('hashchange',()=>{setView(location.hash.slice(1));requestAnimationFrame(()=>{if(U.view==='plan'&&innerHeight<520)$('fig').scrollIntoView({block:'start'});else scrollTo(0,0)})});
 /* Status ändern mit „Rückgängig“ */
 function setStatus(r,st,msg){const old=r.status;r.status=st;save();renderAll();toast(msg,()=>{const x=S.res.find(y=>y.id===r.id);if(x){x.status=old;save();renderAll()}})}
 $('vGuests').addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.arr;if(!id)return;const r=S.res.find(x=>x.id===id);if(!r)return;
@@ -788,7 +791,7 @@ svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',e
 svg.addEventListener('click',e=>{if(U.edit)return;const g=e.target.closest('g[data-id]');if(g)tapItem(g.dataset.id)});
 svg.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('g[data-id]');if(!g||!(e.key==='Enter'||e.key===' '))return;e.preventDefault();
   if(U.edit){U.sel=g.dataset.id;renderPlan();renderEditor()}else if(Date.now()-ldDone>500)tapItem(g.dataset.id)});
-const ro=new ResizeObserver(()=>renderPlan());ro.observe($('fig'));
+const ro=new ResizeObserver(()=>renderPlan());ro.observe($('fig'));let rsT=0;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(renderPlan,120)});
 
 /* Raumplan-Editor */
 $('editor').addEventListener('change',e=>{const rm=room();if(!rm)return;const it=U.sel&&item(U.sel),id=e.target.id,v=e.target.value,n=Math.max(+v||0,0);
